@@ -111,7 +111,8 @@ specifications, explaining each term at the moment the run needs it.
 own in **[`docs/learn/backend-concepts.md`](docs/learn/backend-concepts.md)** — 74 concepts, each
 with the question it answers and the real tool that answers it.
 
-`/ai-factory:learn` lists its sections before adding to it.
+The notes in `docs/learn/` are kept as they are. New learning from this project goes to the owner's
+separate learning site.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: keep-learning-notes-current
-description: When something worth learning is finished, write it into the learning notes in the same session — and which of the four notes it goes into.
+description: When something worth learning is finished, write it on the learning site in the same session — and which topic it goes into. docs/learn/ is never edited.
 metadata:
   type: feedback
 ---
@@ -21,21 +21,31 @@ memory, and it is wrong.
 - **the user asks a question.** A question is proof the notes did not answer it. Answer fully in
   chat, then add the short version to the right note while it is fresh.
 
-## Where it goes — four notes, one subject each
+## Where it goes — the learning site, never `docs/learn/`
 
-| What was learned | Goes to |
+Since 2026-11-27 all learning lives on the owner's **learning site**, a separate Docusaurus repo.
+Its path is in `PRIVATE-NOTES.md`. **`docs/learn/` in this repo is kept as it is and is never edited
+again** — the owner decided to keep it, not to delete it. Write in the site's style: its own
+`CLAUDE.md` and `.claude/memory/learning-style.md`, including the quiz rules.
+
+| What was learned | Goes to, on the site |
 | --- | --- |
-| An idea on its own: a backend, security, data or AI concept | `docs/learn/backend-concepts.md`, in the five-part shape |
-| How the AI-native process works: the line, seams, gates, the documents | `docs/learn/ai-native-delivery.md` |
-| How the repository is arranged: workspaces, packages, layers, the build | `docs/learn/monorepo-architecture.md` |
-| How the running system works on AWS, and the pipeline | `docs/learn/aws-and-the-pipeline.md` |
-| A fact about an AWS service, for the exam | the AWS study notes, see [[where-things-are]] |
+| An idea on its own: a backend, security, data or AI concept | `topics/backend-concepts/`, on the page that fits |
+| How the AI-native process works: the line, seams, gates, the documents | `topics/ai-native-delivery/` |
+| Why zamphora is built the way it is: the running system, the pipeline, the code layout | `topics/zamphora/` |
+| A fact about an AWS service, for the exam | `topics/aws-developer-associate/` |
 
-A concept goes into `backend-concepts.md` first. The project note only says what zamphora does and
-points to the entry number. See [[explain-concepts-not-only-decisions]].
+A concept goes into `topics/backend-concepts/` first. The zamphora page only says what the project
+does and links to the concept page. See [[explain-concepts-not-only-decisions]].
 
-**A fifth note needs a fifth subject** that is none of these four. Ask the owner before creating
-one. Do not scatter notes.
+**A new page or a new topic** needs a subject that no existing page covers. Ask the owner first. Do
+not scatter notes.
+
+**How `/ai-factory:learn` finds the site.** From plugin version 0.2.5, it reads
+`AI_FACTORY_LEARNING_DIR`, which is set in this repo's `.claude/settings.local.json` (not committed,
+because it is a path on one machine). It then lists the site's topics and pages. If it lists
+`docs/learn/` instead, the installed plugin is older or the setting is missing. Write on the site
+anyway, and tell the owner.
 
 ## What a good entry looks like
 
@@ -54,5 +64,5 @@ Follow [[learning-style]] exactly. Short version:
 in the same section. A file that only ever grows stops being read, and then the whole rule was
 pointless.
 
-`/ai-factory:learn` lists the sections of the notes first. If a note is not where this file says,
-ask where it moved to. Do not guess, and do not create a copy.
+If a page is not where this file says, ask where it moved to. Do not guess, and do not create a copy.
+After an edit on the site, run its `npm run build` and check the exit code.

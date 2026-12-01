@@ -18,10 +18,11 @@ Three things are already loaded — never re-ask what they answer:
 - **Facts** — `.claude/memory/`. Who the user is, what the app is, what is already decided.
 - **State** — the files on disk, which `/ai-factory:start` reads for you.
 
-If the user wants to understand the process rather than run it, it is one note:
-`docs/learn/ai-native-delivery.md`. **If they ask what a backend or infrastructure term means**, the
-answer is `docs/learn/backend-concepts.md`, which explains the idea away from this project. Answer
-from it, and add to it when a new concept comes up.
+**The learning notes live on the owner's learning site**, a separate repo. Its path is in
+`PRIVATE-NOTES.md`. If the user wants to understand the process rather than run it, the answer is
+the site's `topics/ai-native-delivery`. **If they ask what a backend or infrastructure term means**,
+the answer is the site's `topics/backend-concepts`. Answer from it, and add to it when a new concept
+comes up. `docs/learn/` here keeps the earlier versions and is never edited.
 
 ## What this is
 
@@ -37,9 +38,8 @@ docs/            The specs, one folder per role. docs/context/stack.md first
 docs/ADR/        Decisions. Each ends in an instruction you must follow
 factory/         feature.md (this run's one feature) and the cost limits. The line itself is
                  the ai-factory plugin, in its own repo
-docs/learn/       Four notes. backend-concepts.md explains the ideas on their own;
-                 ai-native-delivery.md is the method; monorepo-architecture.md is the repository
-                 shape; aws-and-the-pipeline.md is the running system. Keep all four current
+docs/learn/       Four notes, kept as they are and never edited. The current versions, and all
+                 new learning, are on the learning site (see PRIVATE-NOTES.md)
 apps/            web (Next.js) and api (Nest.js)
 packages/        contracts (Zod) and anything else shared
 infra/           CDK
@@ -78,7 +78,10 @@ rebuild the idea from. And a document never talks **to** the user — no "as you
 `/ai-factory:run-role` runs one role. One role per invocation, then stop.
 
 **Either way, finish by writing the note.** Work is done when the learning notes explain it, not
-when the file is saved. Run `/ai-factory:learn`. See
+when the file is saved. The note goes on the learning site, in the topic that fits. Run
+`/ai-factory:learn`: from plugin version 0.2.5 it lists the site's pages, because
+`AI_FACTORY_LEARNING_DIR` is set in `.claude/settings.local.json`. If it still names
+`docs/learn/`, the plugin is older or the setting is missing: write on the site anyway. See
 `.claude/memory/keep-learning-notes-current.md`.
 
 ## Before writing code — read the spec section that covers it
