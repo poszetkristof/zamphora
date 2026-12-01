@@ -37,9 +37,10 @@ bottom, as their own rule asks.
 | `monorepo-architecture.md` | The shape of the code |
 | `aws-and-the-pipeline.md` | The running system on AWS |
 
-**No subagent may write to that folder.** It is updated by a person, or by `/ai-factory:learn`, which
-lists its sections first. **`backend-concepts.md` is the one to read first** if a term in any other
-document is unfamiliar: the other three explain *this project*, and it explains *the idea*.
+**These four notes are kept as they are and are no longer edited.** The current versions, and all
+new learning from this project, are on the owner's separate learning site. No subagent may write to
+this folder. **`backend-concepts.md` is the one to read first** if a term in any other document is
+unfamiliar: the other three explain *this project*, and it explains *the idea*.
 
 ## Three rules that apply to every file here
 

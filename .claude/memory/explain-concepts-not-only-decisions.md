@@ -31,8 +31,12 @@ and never says *what the idea is called* leaves the transferable half out.
 
 **How to apply.**
 
-- The dictionary is `docs/learn/backend-concepts.md`, 74 entries in seven parts. **New concepts go
-  there, in that shape.** The three project notes point into it.
+- The concepts live on the learning site, in `topics/backend-concepts/` (see [[where-things-are]]).
+  **New concepts go there.** The zamphora pages link to them.
+- **The five parts are what a concept must cover, not a fixed layout.** On 2026-11-27 the owner
+  asked for less repetition and more variety: a story, a timeline, a before-and-after or a decision
+  rule are all fine, as long as the name, the parts, the question each answers, the real tool, the
+  alternatives and the trap are there.
 - **Never explain a concept only inside a project note.** A concept buried in "how zamphora watches
   itself" cannot be revised on its own, and revising on its own is the point.
 - **Name the alternatives every time.** The user asked for "ways how else could have this been done,
