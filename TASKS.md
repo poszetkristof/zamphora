@@ -215,16 +215,20 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-005 — Model package skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/00-conventions.md` §1 and §3, and
   `docs/ADR/0005-one-model-call-behind-a-port-with-structured-output.md`
 - **Files:** `packages/llm/{package.json,tsconfig.json,vitest.config.ts,src/index.ts}`
 - **Acceptance:**
-  - [ ] Name `@zamphora/llm`, private, with an `exports` field
-  - [ ] Depends on `@zamphora/contracts` as `workspace:*`
-  - [ ] `@anthropic-ai/sdk` is not added yet. T-017 adds it
+  - [x] Name `@zamphora/llm`, private, with an `exports` field
+  - [x] Depends on `@zamphora/contracts` as `workspace:*`
+  - [x] `@anthropic-ai/sdk` is not added yet. T-017 adds it
 - **Verify:** `pnpm --filter @zamphora/llm type-check`
+
+> **Note:** Passed. The same shape as `packages/contracts`, as `00-conventions.md` §1 asks, so
+> `tsconfig.build.json` is here too. A file that was then deleted proved that
+> `import "@zamphora/contracts"` resolves through `dist/`.
 
 ### T-006 — API app skeleton and the health route
 
