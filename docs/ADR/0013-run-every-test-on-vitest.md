@@ -3,6 +3,8 @@
 - **Status:** Accepted 2026-08-26
 - **Date:** 2026-08-26
 - **Decided by:** the owner, gate 33. Accepting a dependency is never the model's call.
+- **Superseded in part by:** [ADR-0021](0021-take-the-newest-version-of-every-tool.md) — the Vitest
+  major is now 5. Everything else here still stands.
 
 ## Context
 

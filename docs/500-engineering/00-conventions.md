@@ -93,8 +93,10 @@ These five come from `CLAUDE.md` and hold everywhere outside a test file.
   code, a task kind or a status. Every one of those is a named `const` list. It lives in
   `packages/contracts` if the value crosses the wire, and beside the code that uses it if it does not
   — `01-contracts.md` §2.2 has the two cases where it does not.
-- **Comments are two lines at most**, in plain English, and explain *why*. No commented-out code and
-  no `TODO`. A longer explanation goes in `docs/` or in an ADR.
+- **Comments are two lines at most**, in plain B1 English, and explain *why*. This holds in every
+  file, config and ignore files too. A comment must make sense alone: give the reason, not only a
+  pointer like "ADR-0012 rule 2". No commented-out code and no `TODO`. A longer explanation goes in
+  `docs/` or in an ADR.
 
 ### `type` or `interface` — three rules, and the reason for each
 
@@ -269,7 +271,7 @@ the architecture and the code agree.
 | NFR-03 ≤ 18,000 ms model call | `packages/llm` constant `MODEL_TIMEOUT_MS = 18_000`, passed as an `AbortSignal` to the adapter | `test` |
 | NFR-04 at most 3 model calls, 1 normally | The `assess` handler calls `LlmProvider.assess()` on exactly one line. A stub counts calls in every failure case; three timeouts give exactly 3 | `test` |
 | NFR-05 only the workflow retries | The adapter builds its client with `maxRetries: 0`. No wait-and-try-again code exists anywhere. In the synthesised state machine, the `Assess` task's only `Retry` is on `Lambda.TooManyRequestsException`, with `MaxAttempts: 2`. The three provider errors are in its `Catch`, and `RetryOrStop` runs `Assess` again only while `callsMade` is under 3 (ADR-0018) | `test`, `infra-assert` |
-| NFR-06 ≤ 2,000 ms cold start | The functions are bundled by esbuild and run on Node 24. Not testable in CI; read `@initDuration` from the logs | runtime |
+| NFR-06 ≤ 2,000 ms cold start | The functions are bundled by esbuild and run on Node 26. Not testable in CI; read `@initDuration` from the logs | runtime |
 | NFR-07 ≤ 60,000 ms tap to result | `apps/web` constant `RESULT_DEADLINE_MS = 60_000`, the give-up timer on the waiting screen | `perf-flow` |
 | NFR-08 ≤ 1,000 ms stream delivery | `watch` reads the row every 500 ms | `e2e` |
 | NFR-10 ≤ $0.0040 per call, ≤ $0.012 per photo | `packages/llm` computes the cost from the `usage` block the API returns, never from an estimate, and returns it with the answer | `test` |

@@ -40,7 +40,7 @@ evidence sits in `factory/feature.md`, where role 400 reads it — do not copy i
 
 **Answered on 2026-08-25 and 2026-08-26, so do not re-ask it.** How the product repo is arranged is
 `docs/ADR/0001-keep-one-product-repository.md`, with the six split-readiness rules and the trigger
-for splitting further. The workspace tool is **pnpm 11 plus Turborepo** in
+for splitting further. The workspace tool is **pnpm plus Turborepo** (the major follows ADR-0021) in
 `docs/ADR/0012-run-the-workspace-on-pnpm-and-turborepo.md`, which replaces ADR-0001's
 package-manager sentence. **Nx is rejected and stays rejected.**
 

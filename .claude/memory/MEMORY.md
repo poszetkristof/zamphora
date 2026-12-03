@@ -18,6 +18,7 @@ already in `CLAUDE.md`.
 - [Keep the learning notes current](keep-learning-notes-current.md) — when work is worth learning from, write the note in the same session, and where it goes.
 - [What the app is](project-zamphora.md) — plant care, and why cost counts as correctness on the AWS free plan.
 - [Decisions already made](decisions-made.md) — stack, roles, scope, two repositories. Do not re-ask these.
+- [Use the latest versions](use-latest-versions.md) — newest stable release of everything, new majors too, at least 7 days old. Node stays on an even LTS line.
 - [The factory is a plugin](factory-as-plugin.md) — how this repo turns it on, the trap that breaks a bundled script, and the one thing a plugin cannot do.
 - [Where things are](where-things-are.md) — learning lives on the learning site, not in docs/learn/ (kept, never edited); the approved model page; where the pointers outside the repo live.
 

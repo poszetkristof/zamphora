@@ -30,7 +30,7 @@ counter row before `e2e` and `perf-flow` run (§7, `00-environments.md` §4).
 | GitHub Actions. **Minutes are unlimited and free, because the repository is public** | Gate 47 |
 | A whole pull-request run finishes in **≤ 10 minutes** | NFR-51. At 15 minutes the repository split trigger fires (ADR-0001) |
 | **Every workflow is filtered by path** | NFR-52, ADR-0001 rule 6. A test reads the workflow files and asserts it |
-| **Node 24**, pnpm 11, Turborepo | Gate 60, and ADR-0012 for the rest |
+| **Node 26**, pnpm 12, Turborepo | ADR-0020, ADR-0021, and ADR-0012 for the rest |
 | `ai-eval` never runs on a push | NFR-11. 40 photos is $0.16 a run; nightly is the whole balance |
 | No AWS access key is ever stored | This role's contract, and common sense on an account that closes |
 | **Every action is pinned to a full-length commit SHA** | Gate 57 |
@@ -41,25 +41,23 @@ counter row before `e2e` and `perf-flow` run (§7, `00-environments.md` §4).
 limited allowance. It is the developer's own waiting time, and ADR-0001's split trigger, which fires
 at 15 minutes.
 
-### Node 24, and why the number has a date beside it
+### Node 26, and why the number has a date beside it
 
-**Decided by the owner on 2026-08-27, gate 60.** The Lambda runtime and the CI image both run
-**Node 24**, and the reason is support length rather than a feature.
+**Decided by the owner, ADR-0020.** The Lambda runtime, the CI image and the developer's machine all
+run **Node 26**, and the reason is support length rather than a feature.
 
 Checked first-hand on the
 [AWS Lambda runtimes page](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) on
-**2026-08-27**:
+**2026-12-01**:
 
 | Runtime identifier | Deprecates |
 | --- | --- |
-| **`nodejs24.x`** — a managed runtime on Amazon Linux 2023 | **2028-04-30** |
-| `nodejs22.x` | 2027-04-30 |
+| **`nodejs26.x`** — a managed runtime on Amazon Linux 2023 | **2029-04-30** |
+| `nodejs24.x` | 2028-04-30 |
 
-**A full year longer.** Node 22 would have meant making this decision again in early 2027, on a
-product whose whole AWS account plan ends in 2026. Staying on 22 also lost on three smaller counts.
-It would mean downgrading the owner's own machine. It would mean editing
-`.github/workflows/ci.yml`, which already says 24. And it would keep three files disagreeing about
-one number.
+**A full year longer.** Node 24 would mean making this decision again in early 2028. An
+odd-numbered Node, such as 25, is never an option: it is not a long-term support release, and Lambda
+never offers it.
 
 **Write the date next to the number wherever it appears.** A version with no date is a number
 somebody has to re-derive. `01-iac-plan.md` §4.4 carries the same table for the Lambda side.
@@ -275,8 +273,8 @@ detect         is there a package.json yet?
 | `build` | `pnpm build` | A change that does not build cannot ship |
 | `ci-ok` | Asserts every job above succeeded | §9 |
 
-**Every job runs on Node 24** (§1). The runner is set up with `node-version: 24`, which matches the
-`nodejs24.x` Lambda runtime in `01-iac-plan.md` §4.4 and the owner's own machine.
+**Every job runs on Node 26** (§1). The runner is set up with `node-version: 26`, which matches the
+`nodejs26.x` Lambda runtime in `01-iac-plan.md` §4.4 and the owner's own machine.
 
 **Eight things about this that are decisions rather than habits.**
 
@@ -333,7 +331,7 @@ One file in this repository disagrees with these specifications.
 
 **Every command in it is `npm`.** `npm ci`, `npm run`, `npm -w`, and `cache: npm`.
 
-**ADR-0012 says pnpm 11 with a workspace catalog, and `docs/context/stack.md` says the same.** So
+**ADR-0012 says pnpm with a workspace catalog, and `docs/context/stack.md` says the same.** So
 the file and the decision disagree. **The file is out of date rather than mistaken.** It was written
 as a placeholder so that CI would survive a repository that holds only specs and has no
 `package.json` yet. It predates ADR-0012.
@@ -355,8 +353,8 @@ discovered is the point of this section.
 > 6. **`npm audit --package-lock-only` has no exact pnpm equivalent.** `pnpm audit` reads
 >    `pnpm-lock.yaml` and does not need an install. Check the flags when the change is written.
 >
-> **`node-version: 24` is already correct and is not on this list.** Gate 60 chose Node 24, and this
-> file was the one that already had it right.
+> **`node-version: 26` is already correct and is not on this list.** ADR-0020 chose Node 26, and the
+> number was changed in the same change as the ADR.
 >
 > **`.github/workflows/codeql.yml` needs only item 5.** Its shape already matches §5 — the guard,
 > the weekly run, the two languages and the `security-events: write` permission are all as this

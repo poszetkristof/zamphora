@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: needs.detect.outputs.has_code == 'true'
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - if: needs.detect.outputs.has_code == 'true'
         run: npm ci
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: needs.detect.outputs.has_code == 'true'
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       # --package-lock-only skips installing: the advisory check only needs the lockfile.
       # Low and moderate are reported but do not fail. High and critical stop the merge.
@@ -77,7 +77,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: needs.detect.outputs.has_code == 'true'
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - if: needs.detect.outputs.has_code == 'true'
         run: npm ci
@@ -100,7 +100,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: needs.detect.outputs.has_code == 'true'
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - if: needs.detect.outputs.has_code == 'true'
         run: npm ci

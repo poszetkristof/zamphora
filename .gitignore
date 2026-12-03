@@ -5,16 +5,23 @@
 PRIVATE-NOTES.md
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 
 # testing
-/coverage
+coverage/
 
 # next.js
-/.next/
+.next/
 /out/
+apps/web/out/
+
+# turborepo
+.turbo/
+
+# aws cdk
+cdk.out/
 
 # production
 /build

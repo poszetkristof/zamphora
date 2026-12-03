@@ -252,7 +252,7 @@ requirement is the tier, not the spelling.*
 
 ```
 lambdaNodejs.NodejsFunction
-  runtime               NODEJS_24_X          <- gate 60. The identifier is nodejs24.x
+  runtime               NODEJS_26_X          <- ADR-0020. The identifier is nodejs26.x
   architecture          ARM_64
   memorySize            1024
   timeout               Duration.seconds(22) <- NFR-02 names 22,000 ms
@@ -303,24 +303,24 @@ CloudFront requests once the 10 million free ones are used. There is no automati
 this account. The accepted answer is the manual one: the alarm in `03-observability.md` §5 fires on
 CloudFront request count, and the response is to disable the distribution by hand.
 
-**Node 24, and the date is part of the reason** (gate 60, owner, 2026-08-27). The function **and**
-CI run Node 24, and the deciding fact is support length:
+**Node 26, and the date is part of the reason** (ADR-0020, owner). The functions **and** CI run
+Node 26, and the deciding fact is support length:
 
 | Runtime identifier | Deprecates |
 | --- | --- |
-| **`nodejs24.x`** — a managed runtime on Amazon Linux 2023 | **2028-04-30** |
-| `nodejs22.x` | 2027-04-30 |
+| **`nodejs26.x`** — a managed runtime on Amazon Linux 2023 | **2029-04-30** |
+| `nodejs24.x` | 2028-04-30 |
 
 Checked first-hand on the
 [AWS Lambda runtimes page](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) on
-**2026-08-27**. A full year longer, so the decision does not come back in early 2027. ADR-0012
-carries the same two dates.
+**2026-12-01**. A full year longer, so the decision does not come back in early 2028. ADR-0020
+carries the same dates. `aws-cdk-lib` `2.278.0` defines `Runtime.NODEJS_26_X`.
 
 **The runtime here and `node-version` in CI must always be the same number.** Two runtimes for one
 product is a kind of bug that only appears at deploy.
 
 - **Do not use `bundling.nodeModules`.** ADR-0012 records the reason with a link. CDK writes an
-  empty `pnpm-workspace.yaml` into its build folder. That erases the `allowBuilds` list pnpm 11
+  empty `pnpm-workspace.yaml` into its build folder. That erases the `allowBuilds` list pnpm 11 and later
   needs, and the fix hook runs too early. Bundle everything with esbuild, which is what a Lambda
   wants anyway.
 - **22 seconds, and the order of the numbers is the design.** The gateway cuts at 30,000 ms and
@@ -363,7 +363,7 @@ product is a kind of bug that only appears at deploy.
   loader with nothing to load. **A Lambda layer was rejected**, not because it does not work, but
   because it is a second resource with its own version that can drift from the function's own
   `sharp` version, and this project has one developer. **`bundling.nodeModules` stays banned**
-  (ADR-0012): it is what CDK issue 37898 breaks under pnpm 11, and this hook does the same job
+  (ADR-0012): it is what CDK issue 37898 breaks under pnpm 11 and later, and this hook does the same job
   without it. **`infra-assert` checks the asset contains `node_modules/@img/sharp-linux-arm64`**, so
   a build on the wrong runner fails in CI instead of at the first upload.
 

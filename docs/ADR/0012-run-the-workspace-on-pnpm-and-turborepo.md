@@ -5,6 +5,9 @@
 - **Supersedes:** the package manager sentence in
   [ADR-0001](0001-keep-one-product-repository.md). Everything else in ADR-0001 still stands: one
   repository, the six split-readiness rules, and the triggers to split further.
+- **Superseded in part by:** [ADR-0020](0020-run-on-node-26.md) — the Node version in the "second
+  cost" is now 26. [ADR-0021](0021-take-the-newest-version-of-every-tool.md) — the pnpm major
+  is now 12. Everything else here still stands.
 
 ## Context
 

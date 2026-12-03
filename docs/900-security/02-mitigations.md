@@ -281,7 +281,7 @@ holds the value, and `.claude/settings.json` denies reading `.env` files (`00-en
 
 ### R-12 — An install script reads the developer's AWS credentials (T-29, score 10)
 
-ADR-0012 names this attack and pnpm 11 blocks install scripts unless a package is listed in
+ADR-0012 names this attack and pnpm (11 and later) blocks install scripts unless a package is listed in
 `allowBuilds`.
 
 | Fix | What | Protects |

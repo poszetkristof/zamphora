@@ -122,39 +122,53 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-001 — Workspace root
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** —
 - **Spec:** `docs/ADR/0012-run-the-workspace-on-pnpm-and-turborepo.md`, and
   `docs/500-engineering/00-conventions.md` §1
-- **Files:** `package.json` · `pnpm-workspace.yaml` · `turbo.json` · `.nvmrc` · `.gitignore` ·
-  `.prettierignore` · `tsconfig.base.json`
+- **Files:** `package.json` · `pnpm-workspace.yaml` · `turbo.json` · `.nvmrc` · `.npmrc` ·
+  `.gitignore` · `.prettierignore` · `tsconfig.base.json`
 - **Acceptance:**
-  - [ ] `package.json` is private, sets `"type": "module"`, `packageManager` to pnpm 11 and
-        `engines.node` to 24, and has the scripts `dev`, `build`, `test`, `lint`, `format`,
-        `format:check` and `type-check`
-  - [ ] `pnpm-workspace.yaml` lists `apps/*` and `packages/*`, holds the `catalog:` with the exact
-        versions from `docs/context/stack.md` §1, and holds `allowBuilds`
-  - [ ] Every pnpm setting is in `pnpm-workspace.yaml`. There is no `.npmrc` setting
-  - [ ] `turbo.json` runs `build`, `test`, `lint` and `type-check` per package
-  - [ ] `.gitignore` also covers `.turbo/`, `cdk.out/` and `apps/web/out/`
-  - [ ] `.prettierignore` loses the Drizzle line and `package-lock.json`, which came from another
+  - [x] `package.json` is private, sets `"type": "module"`, `packageManager` to pnpm 11 and
+        `engines.node` to 26 (ADR-0020), and has the scripts `dev`, `build`, `test`, `lint`,
+        `format`, `format:check` and `type-check`
+  - [x] `pnpm-workspace.yaml` lists `apps/*`, `packages/*` and `infra`, holds the `catalog:` with the
+        exact versions from `docs/context/stack.md` §1, and holds `allowBuilds`
+  - [x] Every pnpm setting is in `pnpm-workspace.yaml`. `.npmrc` holds only the registry, the public
+        npm one, so a machine's own registry setting does not apply to this repository
+  - [x] `turbo.json` runs `build`, `test`, `lint` and `type-check` per package
+  - [x] `.gitignore` also covers `.turbo/`, `cdk.out/` and `apps/web/out/`
+  - [x] `.prettierignore` loses the Drizzle line and `package-lock.json`, which came from another
         project, and gains `pnpm-lock.yaml` and `cdk.out`
-  - [ ] `tsconfig.base.json` is checked against ADR-0012, and changed only where it disagrees
+  - [x] `tsconfig.base.json` is checked against ADR-0012, and changed only where it disagrees
 - **Verify:** `pnpm install` succeeds and writes `pnpm-lock.yaml`
+
+> **Note:** `pnpm install` passed on pnpm 11.29.0 and Node 26.14.0, and wrote `pnpm-lock.yaml`.
+> `tsconfig.base.json` needed no change. Three things outside the first plan, each written into the
+> specs in the same change: Node moved to 26 (ADR-0020); every pin moved to the newest version
+> inside its major, with `minimumReleaseAge` at 7 days (`stack.md` §1); and `.gitignore` now ignores
+> `node_modules/`, `coverage/` and `.next/` at every level, because pnpm puts a `node_modules` in
+> each package.
 
 ### T-002 — Prettier
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-001
 - **Spec:** `docs/500-engineering/00-conventions.md` §1, and the existing `.prettierrc`
 - **Files:** `package.json` (dev dependencies only) · `.prettierignore`
 - **Acceptance:**
-  - [ ] `prettier` and `prettier-plugin-tailwindcss` come from the catalog
-  - [ ] `.prettierrc` is unchanged
-  - [ ] **The owner decides at this checkpoint** whether the Markdown in `docs/` and `factory/` is
-        formatted once in its own change, or listed in `.prettierignore`. Prettier rewrites table
-        alignment, and these files are reviewed by eye
+  - [x] `prettier` and `prettier-plugin-tailwindcss` come from the catalog
+  - [x] `.prettierrc` is unchanged
+  - [x] **Decided at this checkpoint: Markdown is listed in `.prettierignore`.** Prettier pads every
+        table to align its columns. The specs hold paragraphs in table cells, so a padded row grows
+        to thousands of characters, and a one-word fix becomes a whole-table diff. Formatting every
+        file once lost on that test, on `seam-ledger.md` alone it changed 265 lines
 - **Verify:** `pnpm format:check`
+
+> **Note:** `pnpm format:check` passed. Two files outside the Files list: `pnpm-workspace.yaml`
+> gained the two catalog entries the first box asks for, and `scripts/build-design-preview.mjs`
+> lost one trailing comma, the only code file Prettier changed. The generated files and this
+> machine's `.claude/settings.local.json` are ignored too.
 
 ### T-003 — ESLint and the import borders
 
@@ -205,7 +219,7 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 - **Files:** `apps/api/{package.json,nest-cli.json,tsconfig.json,tsconfig.build.json,vitest.config.ts}`
   · `apps/api/src/{app.module.ts,local.ts}` · `apps/api/src/modules/health/presentation/{health.controller.ts,health.controller.test.ts}`
 - **Acceptance:**
-  - [ ] Nest.js 11 with the Express adapter. The base path is `/api`
+  - [ ] Nest.js 12 with the Express adapter. The base path is `/api`
   - [ ] `vitest.config.ts` sets `oxc.decorators` with `legacy` and `emitDecoratorMetadata`
         (`stack.md` §5)
   - [ ] `GET /api/health` answers `200 { ok: true }`. The `@Anonymous()` decorator comes in T-024,
@@ -1198,7 +1212,7 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 - **Spec:** `docs/800-infra/01-iac-plan.md` §4.4
 - **Files:** `infra/lib/api-stack.ts` · `infra/test/api-stack.test.ts` · `infra/bin/zamphora.ts`
 - **Acceptance:**
-  - [ ] `nodejs24.x`, pointed at the compiled entry of `apps/api`, never the `.ts` source
+  - [ ] `nodejs26.x` (ADR-0020), pointed at the compiled entry of `apps/api`, never the `.ts` source
   - [ ] `sharp` is external and is copied in by an `afterBundling` hook, with `node_modules/@img`.
         `bundling.nodeModules` is not used
   - [ ] Every other setting §4.4 lists, including the alias that rollback level 2 uses

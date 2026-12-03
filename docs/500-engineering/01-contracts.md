@@ -595,7 +595,7 @@ is told trying again may work, and one call is not made twice.
 
 ## 9a. This is Zod 4, and three habits from Zod 3 fail silently here
 
-**The catalog pins `zod` to `4.4.3`.** Most Zod 3 code still runs, which is the problem: the three
+**The catalog pins Zod 4.** Most Zod 3 code still runs, which is the problem: the three
 things below do not error, they are ignored.
 
 **Write custom messages with the single `error` parameter.**

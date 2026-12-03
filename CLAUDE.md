@@ -142,8 +142,9 @@ Infra repair pass, is open too. None of these five blocks code.
 - **Never change the line from this repo.** The roles, the handoff map and the slot contracts live
   in the `ai-factory` plugin repo. Edit them there, run `derive-agents.mjs` there, bump the version,
   push. Editing a generated agent anywhere is always wrong.
-- **Comments: two lines maximum.** Plain English, explain _why_, never _what_. No commented-out
-  code, no `TODO`. Longer explanations go in `docs/` or an ADR.
+- **Comments: two lines maximum, in every file** — code, YAML, JSON with comments, ignore files.
+  B1 English that makes sense alone: say the reason, never only "see ADR-0012 rule 2". Explain
+  _why_, never _what_. No commented-out code, no `TODO`. Longer explanations go in `docs/` or an ADR.
 - **Never run `git commit` or `git push`.** The owner commits. Any message about committing, even
   "commit the staged changes", means: write the commit message or MR text as output, nothing more.
 
