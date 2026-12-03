@@ -262,19 +262,29 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-007 — The API as a Lambda bundle (the first slice)
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-006
 - **Spec:** `docs/500-engineering/03-api-spec.md` §1 ("Prove it with a smoke test"), and
   `docs/context/stack.md` §4 (the two `esbuild` rows)
 - **Files:** `apps/api/src/main.ts` · `apps/api/src/main.test.ts` · `apps/api/scripts/bundle.mjs` ·
   `apps/api/package.json`
 - **Acceptance:**
-  - [ ] `main.ts` is the Lambda handler, through `@codegenie/serverless-express`
-  - [ ] The build runs in two steps: `nest build`, then esbuild bundles `dist/main.js`. esbuild never
+  - [x] `main.ts` is the Lambda handler, through `@codegenie/serverless-express`
+  - [x] The build runs in two steps: `nest build`, then esbuild bundles `dist/main.js`. esbuild never
         reads the `.ts` source
-  - [ ] A test sends an API Gateway HTTP API event for `GET /api/health` to the bundled handler, and
+  - [x] A test sends an API Gateway HTTP API event for `GET /api/health` to the bundled handler, and
         gets `200 { ok: true }`. That proves the event reaches Nest.js
 - **Verify:** `pnpm --filter @zamphora/api build && pnpm --filter @zamphora/api test`
+
+> **Note:** 7 tests passed, on Node 26. The bundle is `dist/lambda/api/index.mjs`, 1.5 MB, with
+> the settings of `01-iac-plan.md` §4.4. Two settings were missing from that plan and are now in
+> it: five optional Nest.js packages are external, and a banner adds `require()` to the ES
+> module. **The owner accepted** `@types/aws-lambda` and `@types/express`. Outside the Files
+> list: `turbo.json` (the API's `test` waits for its own `build`, because the test reads the
+> bundle), `pnpm-workspace.yaml` (catalog, and `allowBuilds: { esbuild: false }`, because pnpm 12
+> stops on a script that is not listed), and `00-conventions.md` §1. **Not in scope, and noted:**
+> every answer carries `x-powered-by: Express`, which tells a stranger the framework. No security
+> document mentions it yet.
 
 ### T-008 — Web app skeleton
 

@@ -9,6 +9,10 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    "@zamphora/api#test": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
+    },
     "lint": {
       "dependsOn": ["^build"]
     },

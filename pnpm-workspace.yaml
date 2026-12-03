@@ -7,13 +7,17 @@ packages:
 # A package.json asks for it with "catalog:" instead of a number.
 catalog:
   "@base-ui/react": 1.9.0
+  "@codegenie/serverless-express": 5.0.0
   "@nestjs/cli": 12.0.15
   "@nestjs/common": 12.6.2
   "@nestjs/core": 12.6.2
   "@nestjs/platform-express": 12.6.2
   "@nestjs/testing": 12.6.2
+  "@types/aws-lambda": 8.10.164
+  "@types/express": 5.0.6
   "@types/node": 26.6.11
   "@types/supertest": 7.2.1
+  esbuild: 0.28.2
   eslint: 10.15.0
   next: 16.4.6
   prettier: 3.10.1
@@ -36,7 +40,10 @@ catalog:
 minimumReleaseAge: 10080
 
 # Only the packages listed here may run code during install. A script can run anything on your machine.
-allowBuilds: {}
+# false means "skip its script, do not fail". esbuild's binary comes in its own package, so it
+# needs no script.
+allowBuilds:
+  esbuild: false
 
 # Do not check or download the pnpm version in packageManager. pnpm would use the machine's
 # registry for that, not this repo's .npmrc, and hang. CI still installs the pinned version.

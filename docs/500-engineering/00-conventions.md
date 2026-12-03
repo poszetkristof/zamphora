@@ -37,7 +37,9 @@ One repository, `zamphora` (ADR-0001). Four workspace packages and one infrastru
   another package, or its own output folder changes. Turborepo builds the package first, because
   `test`, `type-check`, `lint` and `dev` depend on `^build`. The package uses `NodeNext`, so every
   relative import ends in `.js`.
-- `allowBuilds` lists every package allowed to run an install script. Nothing else may.
+- `allowBuilds` lists every package allowed to run an install script. Nothing else may. pnpm 12
+  stops the install on any package that has a script and is not listed, so a package whose script
+  is not needed is listed as `false`. esbuild is the first: its binary comes in its own package.
 - Never run `npm install` or `yarn`. Never commit `package-lock.json` or `yarn.lock`.
 
 ## 2. Where a file goes, before the borders between packages

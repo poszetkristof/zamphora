@@ -5,7 +5,7 @@
   "type": "module",
   "exports": {},
   "scripts": {
-    "build": "nest build",
+    "build": "nest build && node scripts/bundle.mjs",
     "start": "nest start",
     "dev": "nest start --watch",
     "type-check": "tsc --noEmit",
@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@codegenie/serverless-express": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
@@ -22,8 +23,11 @@
   "devDependencies": {
     "@nestjs/cli": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@types/aws-lambda": "catalog:",
+    "@types/express": "catalog:",
     "@types/node": "catalog:",
     "@types/supertest": "catalog:",
+    "esbuild": "catalog:",
     "eslint": "catalog:",
     "supertest": "catalog:",
     "typescript": "catalog:",

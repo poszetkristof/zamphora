@@ -261,9 +261,13 @@ lambdaNodejs.NodejsFunction
                         7 days in dev
   entry                 apps/api/dist/main.js   <- COMPILED JS, never the .ts source
   bundling              { minify: true, sourceMap: true, format: ESM,
-                          externalModules: ['@aws-sdk/*', 'sharp'],
+                          externalModules: ['@aws-sdk/*', 'sharp', '@nestjs/microservices',
+                            '@nestjs/microservices/*', '@nestjs/websockets/*',
+                            'class-transformer', 'class-validator'],
+                          banner: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
                           commandHooks: afterBundling copies sharp into the asset,
                                         see "How `sharp` reaches the function" below }
+                        <- the same settings as apps/api/scripts/bundle.mjs, which T-007 proved
   environment           TABLE_NAME, PHOTOS_BUCKET, COGNITO_*, APP_ORIGIN,
                         STATE_MACHINE_ARN, PARAM_PREFIX, ENV_NAME
                         <- no model key path. Only `assess` reads it
@@ -277,6 +281,11 @@ apigatewayv2.HttpApi
                           throttlingBurstLimit: 50 }  <- prod. dev: 20 and 10
   no CORS configuration                        <- ADR-0010
 ```
+
+**Two bundling settings are not optional either.** Nest.js loads five optional packages only for
+features this app does not use, and esbuild stops at each one it cannot find, so they are external.
+And some bundled packages are CommonJS and call `require()`, which an ES module does not have, so
+the banner adds it.
 
 **The build is two steps, and the order is not optional.** `apps/api` is compiled by `nest build`
 first, then `NodejsFunction` bundles the compiled `dist/main.js`. esbuild cannot emit
