@@ -5,6 +5,17 @@ metadata:
   type: feedback
 ---
 
+## Paused until the app runs (decided by the owner on 2026-12-03)
+
+**Write no new learning material for now:** no new section, no new quiz, no new page and no new
+decision row. Only correct a fact on the site that a change made wrong, such as a version or a file
+name, with the smallest edit. This also applies when `/ai-factory:learn` or `CLAUDE.md` asks for a note.
+
+**Why:** a long note after every task was too much to read. The owner wants to learn from the
+finished, running app. The rest of this file applies again when the owner says so.
+
+## The rule when it is not paused
+
 The user is building this project to learn from it. So a piece of work is not finished when the
 code or the document is finished. It is finished when the learning notes explain it.
 

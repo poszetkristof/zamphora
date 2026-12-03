@@ -172,18 +172,26 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-003 — ESLint and the import borders
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-002
 - **Spec:** `docs/500-engineering/00-conventions.md` §3 and §4
 - **Files:** `eslint.config.js` · `package.json` (dev dependencies only)
 - **Acceptance:**
-  - [ ] `typescript-eslint` with type-aware rules, and TypeScript 6, never 7 (`stack.md` §1)
-  - [ ] Every line of the "What enforces each line" table in §3 that names `lint` is a rule here
-  - [ ] A second `no-restricted-imports` block keeps `@anthropic-ai/sdk` inside
+  - [x] `typescript-eslint` with type-aware rules, and TypeScript 6, never 7 (`stack.md` §1)
+  - [x] Every line of the "What enforces each line" table in §3 that names `lint` is a rule here
+  - [x] A second `no-restricted-imports` block keeps `@anthropic-ai/sdk` inside
         `packages/llm/src/adapters/`
-  - [ ] `no-restricted-globals` bans `localStorage` and `sessionStorage` in `apps/web` (NFR-33)
-  - [ ] No ESLint plugin outside `typescript-eslint` (§3, last paragraph)
+  - [x] `no-restricted-globals` bans `localStorage` and `sessionStorage` in `apps/web` (NFR-33)
+  - [x] No ESLint plugin outside `typescript-eslint` (§3, last paragraph)
 - **Verify:** `pnpm lint`
+
+> **Note:** ESLint 10.15.0 and typescript-eslint 8.74.0. ESLint 10.16.0 was 6 days old, so the
+> 7-day rule refused it. `pnpm lint` passed but ran 0 tasks, because no package exists yet. Each
+> package reaches the root config through its own `lint` script, `eslint .`. So the rules were
+> proved with `eslint .` at the root, and with throwaway files under `apps/` and `packages/` that
+> broke each rule once and were then deleted. The `no-explicit-any` and `enum` rules from §4 are
+> here too, and are off in `*.test.ts(x)`. Outside the Files list: two catalog entries in
+> `pnpm-workspace.yaml`, the lockfile, and a Lint row in `stack.md` §1.
 
 ### T-004 — Contracts package skeleton
 

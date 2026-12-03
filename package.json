@@ -16,8 +16,11 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "eslint": "catalog:",
     "prettier": "catalog:",
     "prettier-plugin-tailwindcss": "catalog:",
-    "turbo": "catalog:"
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
   }
 }

@@ -77,6 +77,9 @@ rebuild the idea from. And a document never talks **to** the user — no "as you
 **Writing specs?** That is a factory run. `/ai-factory:factory-run` shows the state,
 `/ai-factory:run-role` runs one role. One role per invocation, then stop.
 
+**Paused until the app runs (owner, 2026-12-03):** write no new learning material. Only fix a fact
+on the site that a change made wrong. The rest of this paragraph applies again after that.
+
 **Either way, finish by writing the note.** Work is done when the learning notes explain it, not
 when the file is saved. The note goes on the learning site, in the topic that fits. Run
 `/ai-factory:learn`: from plugin version 0.2.5 it lists the site's pages, because

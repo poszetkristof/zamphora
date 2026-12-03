@@ -42,6 +42,7 @@ pinned in `packageManager` in `package.json`, and Node in `.nvmrc`.
 | Components | **shadcn/ui**, which uses **Base UI** underneath. Styled with Tailwind | **Base UI 1** | ADR-0011 |
 | Infrastructure | **AWS CDK**, one stack per deployable unit | latest | ADR-0001 rule 5 |
 | Bundler for Lambda | **esbuild**, after `nest build` for `apps/api` | latest | ADR-0012 |
+| Lint | **ESLint** with **typescript-eslint**, type-aware rules. Core rules only, no other plugin. One `eslint.config.js` at the root | **10** / **8** | ADR-0012, `00-conventions.md` §3 |
 | Unit and integration tests | **Vitest** with **Vite** | **5** / **8** | ADR-0013, ADR-0021 |
 | Browser tests | **Playwright** | latest | `06-nfrs.md` §1 |
 | Bundle budget | **size-limit** | latest | `06-nfrs.md` NFR-50 |
