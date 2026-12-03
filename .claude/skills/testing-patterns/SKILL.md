@@ -72,7 +72,7 @@ these four lines, or Nest cannot see the types behind `@Injectable()` and every 
 breaks (ADR-0013):
 
 ```ts
-oxc: { decorators: { legacy: true, emitDecoratorMetadata: true } }
+oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } }
 ```
 
 The error looks like a wiring mistake — "Nest can't resolve dependencies of…" — so it costs an hour

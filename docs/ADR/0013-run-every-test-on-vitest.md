@@ -41,7 +41,7 @@ The block `apps/api` needs, which is the whole of the old problem:
 
 ```ts
 export default defineConfig({
-  oxc: { decorators: { legacy: true, emitDecoratorMetadata: true } },
+  oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } },
   test: { environment: 'node' },
 })
 ```
@@ -108,7 +108,7 @@ removes the only reason to use it. It also has no browser or JSX story for `apps
 
 > Every test in every package runs on **Vitest 4** with **Vite 8**, each package holding its own
 > `vitest.config.ts`. `apps/api`'s config must contain
-> `oxc: { decorators: { legacy: true, emitDecoratorMetadata: true } }` or Nest.js dependency
+> `oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } }` or Nest.js dependency
 > injection fails at run time. Do not install Jest, `ts-jest`, `@swc/jest`, Babel, `unplugin-swc` or
 > `@swc/core` — Vite 8 handles decorators without them. Do not use a single shared Vitest "projects"
 > file; per-package configs are what let Turborepo cache. Do not rely on the test run to check

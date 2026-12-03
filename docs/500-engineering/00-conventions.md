@@ -84,6 +84,12 @@ written as permissions rather than as advice, because "keep the layers clean" ca
 | One CDK stack per unit (ADR-0001 rule 5) | 800 Infra owns it. A CDK assertion test counts the stacks | `infra-assert` |
 | Every workflow is filtered by path (ADR-0001 rule 6) | A test that reads each workflow file and asserts it names a `paths` filter (NFR-52) | `test` |
 
+**Inside an app, use `@/` for an import that climbs two folders or more.** The lint pattern
+`../../*` refuses `../../../shared/x.js`, so write `@/shared/x.js`. `@/*` maps to `src/*` in the
+app's `tsconfig.json`. `nest build` rewrites it to a relative path in `dist/`, and Vitest reads it
+with `resolve: { tsconfigPaths: true }`, which Vite 8 has built in. Never use `@/` to reach another
+package: that is still the package name.
+
 **ESLint core rules only.** No new lint plugin is added in run 1. `no-restricted-imports` is part of
 ESLint, and `typescript-eslint` is already required by ADR-0012, so nothing new is accepted here.
 

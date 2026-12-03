@@ -133,7 +133,7 @@ function; everything else reaches the static files of `apps/web` in a private bu
 - **The test runner is Vitest** (gate 33, ADR-0013). Every `test` job in `06-nfrs.md` has a runner.
   `apps/api` needs four lines in its config or Nest.js dependency injection fails at run time:
   ```ts
-  oxc: { decorators: { legacy: true, emitDecoratorMetadata: true } }
+  oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } }
   ```
 - **The ten verdict codes are in `docs/500-engineering/01-contracts.md` §3**, copied from
   `docs/200-product/001-photo-assessment/00-prd.md` §5.2. **What each one means stays in the PRD

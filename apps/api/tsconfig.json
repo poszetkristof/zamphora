@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Node runs the built files, and Node needs the .js ending on every relative import.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    // Nest reads the constructor types that these two write, to know what to inject.
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["node"],
+    // "@/shared/x.js" instead of "../../../shared/x.js", which the lint border refuses.
+    "paths": { "@/*": ["./src/*"] },
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}

@@ -232,22 +232,33 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-006 — API app skeleton and the health route
 
-- **Status:** `[ ]`
+- **Status:** `[~]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/03-api-spec.md` §1 and §2 (the `GET /api/health` row), and
   `docs/context/stack.md` §5
 - **Files:** `apps/api/{package.json,nest-cli.json,tsconfig.json,tsconfig.build.json,vitest.config.ts}`
   · `apps/api/src/{app.module.ts,local.ts}` · `apps/api/src/modules/health/presentation/{health.controller.ts,health.controller.test.ts}`
 - **Acceptance:**
-  - [ ] Nest.js 12 with the Express adapter. The base path is `/api`
-  - [ ] `vitest.config.ts` sets `oxc.decorators` with `legacy` and `emitDecoratorMetadata`
+  - [x] Nest.js 12 with the Express adapter. The base path is `/api`
+  - [x] `vitest.config.ts` sets `oxc.decorator` with `legacy` and `emitDecoratorMetadata`
         (`stack.md` §5)
-  - [ ] `GET /api/health` answers `200 { ok: true }`. The `@Anonymous()` decorator comes in T-024,
+  - [x] `GET /api/health` answers `200 { ok: true }`. The `@Anonymous()` decorator comes in T-024,
         and this route gets it then
-  - [ ] `nest start` serves the API on a local port
-  - [ ] **The owner confirms `supertest` at this checkpoint.** The `testing-patterns` skill names it,
+  - [x] `nest start` serves the API on a local port
+  - [x] **The owner confirms `supertest` at this checkpoint.** The `testing-patterns` skill names it,
         and no gate has accepted it (see the gaps at the end)
 - **Verify:** `pnpm --filter @zamphora/api test`
+
+> **Note:** 3 tests passed, and `nest start` answered `200 {"ok":true}` on port 3001 (`PORT`
+> changes it). **The owner accepted** `supertest`, `@types/supertest`, `rxjs`, `reflect-metadata`,
+> `@nestjs/testing`, `@nestjs/cli` and `@types/node`, all in the catalog. **The spec's key was
+> wrong:** Vite 8 reads `oxc.decorator`, not `oxc.decorators`, and ignored the wrong key in
+> silence. It is fixed in `stack.md` §5, ADR-0013 and the `testing-patterns` skill. A test that
+> was then deleted showed that injection works with either key, because Vite 8 also reads
+> `experimentalDecorators` and `emitDecoratorMetadata` from `tsconfig.json`. The `@/` alias
+> (`00-conventions.md` §3) was proved in a test and in `nest build` output. `API_PREFIX` lives in
+> `app.module.ts`. `GET /api/health` has no schema in `packages/contracts`, because no screen reads
+> it.
 
 ### T-007 — The API as a Lambda bundle (the first slice)
 
@@ -1404,8 +1415,8 @@ it assumes, and the owner can change it at that task's checkpoint.
 2. **No spec names an i18n library**, and adding one is the owner's decision
    (`00-conventions.md` §12). T-027 imports the two JSON files directly, which a static export
    allows.
-3. **React Testing Library and `supertest` are named only by the `testing-patterns` skill.** No gate
-   accepted them. T-006 and T-008 ask the owner. `jsdom` is accepted by ADR-0013.
+3. **React Testing Library is named only by the `testing-patterns` skill.** No gate accepted it.
+   T-008 asks the owner. `jsdom` is accepted by ADR-0013. The owner accepted `supertest` at T-006.
 4. **Sign-in cannot be tried without a deploy**, because the local environment uses the `dev`
    Cognito pool (`00-environments.md` §2). So gates 69 and 71 stop F-1, not only the release.
 5. **`00-environments.md` §10 step 1 deploys "the `dev` stacks" before CI exists.** Four of the seven
