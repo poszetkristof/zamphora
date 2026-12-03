@@ -195,15 +195,23 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-004 — Contracts package skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-003
 - **Spec:** `docs/500-engineering/01-contracts.md` §1, and `docs/ADR/0013-run-every-test-on-vitest.md`
 - **Files:** `packages/contracts/{package.json,tsconfig.json,vitest.config.ts,src/index.ts}`
 - **Acceptance:**
-  - [ ] Name `@zamphora/contracts`, private, with an `exports` field
-  - [ ] `zod` is the only dependency, written as `"catalog:"`
-  - [ ] `type-check` and `test` scripts exist
+  - [x] Name `@zamphora/contracts`, private, with an `exports` field
+  - [x] `zod` is the only dependency, written as `"catalog:"`
+  - [x] `type-check` and `test` scripts exist
 - **Verify:** `pnpm --filter @zamphora/contracts type-check && pnpm --filter @zamphora/contracts test`
+
+> **Note:** Both passed. **The owner chose a compiled package at this checkpoint:** `exports` points
+> at `dist/index.js` and `dist/index.d.ts`, built by `tsc`, so `nest build` sees only types
+> (`00-conventions.md` §1). That added three files outside the Files list: `tsconfig.build.json`
+> (the build, without tests), `turbo.json` (`test`, `type-check`, `lint` and `dev` wait for
+> `^build`) and `.gitignore` (`dist/`). The package uses `NodeNext`, so relative imports end in
+> `.js`. It also has `build`, `dev` and `lint` scripts. `vitest.config.ts` sets
+> `passWithNoTests`, because the package has no test until T-011.
 
 ### T-005 — Model package skeleton
 

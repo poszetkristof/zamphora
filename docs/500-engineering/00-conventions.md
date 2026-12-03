@@ -31,6 +31,12 @@ One repository, `zamphora` (ADR-0001). Four workspace packages and one infrastru
 - A dependency used by two or more packages has its version named once, in the `catalog:` of
   `pnpm-workspace.yaml`. The package writes `"catalog:"`.
 - Every package has an `exports` field, so no package can reach into another's internals.
+- **A package under `packages/` is compiled before anyone imports it** (the owner chose this at
+  T-004). `tsc -p tsconfig.build.json` writes `dist/index.js` and `dist/index.d.ts`, and `exports`
+  points at those two files. The reason: `nest build` is `tsc`, and it must see only types from
+  another package, or its own output folder changes. Turborepo builds the package first, because
+  `test`, `type-check`, `lint` and `dev` depend on `^build`. The package uses `NodeNext`, so every
+  relative import ends in `.js`.
 - `allowBuilds` lists every package allowed to run an install script. Nothing else may.
 - Never run `npm install` or `yarn`. Never commit `package-lock.json` or `yarn.lock`.
 
