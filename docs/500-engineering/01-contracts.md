@@ -358,9 +358,9 @@ export const Assessment = z.object({
   potId:            PotId,
   potName:          z.string(),            // joined from the pot row, for the photo's alt text
   state:            AssessmentState,
-  failureCode:      FailureCode.nullable(),  // set when state is `failed`
+  failureCode:      FailureCode.catch('unknown').nullable(),  // set when state is `failed`
   confidenceBand:   ConfidenceBand.nullable(), // null until state is `done`
-  verdict:          VerdictCode.nullable(),
+  verdict:          VerdictCode.catch('other').nullable(),
   nextAction:       z.string().nullable(),
   followUpDays:     z.number().int().nullable(),
   cannotTellReason: CannotTellReason.nullable(),
@@ -399,7 +399,7 @@ export const CreateCareTaskRequest = z.strictObject({
 });
 
 export const PhotoUrlResponse = z.object({
-  url:       z.string().url(),
+  url:       z.url(),
   expiresAt: IsoInstant,
 });
 
@@ -414,6 +414,12 @@ export const MeResponse = z.object({
 `failed`. A failure inside the run arrives as `state: failed` with its code on the row and over the
 stream, not as an HTTP status. `confidenceBand` and the other answer fields are `null` until the state is
 `done`.
+
+**`failureCode` and `verdict` fall back to a known value** (owner, 2026-12-08). A phone can run an
+old app version against a newer API (§11a). If the API adds a failure code or a verdict code later,
+the old app reads it as `unknown` or `other`. Without this, the whole assessment fails to parse and
+the person sees an error instead of a result. `Problem.code` does the same (§8). `ModelAnswer` has
+no fallback: the API must refuse a verdict the model invents, as `answer-unreadable` (§4).
 
 **Two stored fields are deliberately not on the wire.** The assessment item also holds the **model
 id** and the **cost** (`05-patterns.md` §1). The browser has no use for either, and a cost is not a

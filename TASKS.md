@@ -440,14 +440,25 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-014 — Assessments and care tasks
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-012, T-013
 - **Spec:** `docs/500-engineering/01-contracts.md` §7
 - **Files:** `packages/contracts/src/{assessments.ts,assessments.test.ts,care-tasks.ts,care-tasks.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] Every schema in §7, including `AssessmentAccepted` and `AssessmentEvent`
-  - [ ] The states of an assessment are one `const` list
+  - [x] Every schema in §7, including `AssessmentAccepted` and `AssessmentEvent`
+  - [x] The states of an assessment are one `const` list
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 203 tests passed in the package (65 new). `care-tasks.ts` holds `CareTask` and
+> `CreateCareTaskRequest`. `assessments.ts` holds the rest of §7, `PhotoUrlResponse` and
+> `MeResponse` included, because both are about an assessment: its photo, and how many are left
+> today. `PhotoStatus` is also built from a `const` list, `PHOTO_STATUSES`. `PhotoUrlResponse.url`
+> is `z.url()`, not the deprecated `z.string().url()`, and §7 now shows the new spelling.
+> `followUpDays` takes any whole number on the wire, as §7 says: days outside 1 to 30 are shown,
+> and only the task route refuses them. **The owner decided (2026-12-08):** in `Assessment`,
+> `failureCode` uses `.catch("unknown")` and `verdict` uses `.catch("other")`, like `Problem.code`.
+> An old app version reads a newer code as one it knows, and still shows the result. `ModelAnswer`
+> stays strict. §7 says this.
 
 ### T-015 — Failures
 
