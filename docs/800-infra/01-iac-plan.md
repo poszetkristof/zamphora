@@ -97,6 +97,10 @@ One CDK app passes the cross-stack values as **stack properties**, not through C
 exports read by hand. That keeps `cdk deploy --all` working, and it keeps the whole app in one `git`
 commit.
 
+**The environment is chosen on the command line:** `cdk deploy --all -c env=dev`. The app stops
+with an error for any value other than `prod` or `dev`. Node 26 runs `infra/bin/zamphora.ts`
+directly, with no `ts-node` or `tsx`, so `infra/` has no build step and its imports end in `.ts`.
+
 ## 4. The settings that must not be left at their default
 
 This is the most important section of this file. Every line below is a place where the convenient

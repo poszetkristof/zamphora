@@ -317,20 +317,27 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-009 — Infrastructure app skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-003
 - **Spec:** `docs/800-infra/01-iac-plan.md` §3 and §7
 - **Files:** `infra/{package.json,tsconfig.json,cdk.json,vitest.config.ts}` · `infra/bin/zamphora.ts` ·
   `infra/test/app.test.ts`
 - **Acceptance:**
-  - [ ] AWS CDK v2 in TypeScript. The app takes the environment name, `prod` or `dev`, and passes
+  - [x] AWS CDK v2 in TypeScript. The app takes the environment name, `prod` or `dev`, and passes
         values between stacks as stack properties, not as exports
-  - [ ] The Region is `eu-central-1` (§7)
-  - [ ] `infra` imports no app or package source (`00-conventions.md` §3)
-  - [ ] A test runs `synth` with no AWS call
+  - [x] The Region is `eu-central-1` (§7)
+  - [x] `infra` imports no app or package source (`00-conventions.md` §3)
+  - [x] A test runs `synth` with no AWS call
 - **Verify:** `pnpm --filter infra test`
-- **Cost:** _filled in at the task_ · **Learn:** _filled in at the task_ · **Interview answer:**
-  _filled in at the task_
+- **Cost:** none, nothing is deployed · **Learn:** paused until the app runs · **Interview answer:**
+  one CDK app holds every stack, so values pass as typed properties and `cdk deploy --all` works.
+
+> **Note:** 9 tests passed. The environment comes from `-c env=prod` or `-c env=dev`. Anything
+> else stops the app with an error. There are no stacks yet. The comment in `bin/zamphora.ts` says
+> how each one will get `env` and its inputs. Node 26 runs `bin/zamphora.ts` directly, with no
+> `ts-node` or `tsx`, so `cdk.json` is `node bin/zamphora.ts`. A test checks that `infra/package.json`
+> lists no `@zamphora/*` package. **Not installed yet:** the CDK command-line tool (`aws-cdk`).
+> `synth` in the test needs only `aws-cdk-lib`. The owner decides the tool before the first deploy.
 
 ### T-010 — CI matches the pipeline spec
 

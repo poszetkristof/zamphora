@@ -20,6 +20,7 @@ already in `CLAUDE.md`.
 - [Decisions already made](decisions-made.md) — stack, roles, scope, two repositories. Do not re-ask these.
 - [Use the latest versions](use-latest-versions.md) — newest stable release of everything, new majors too, at least 7 days old. Node stays on an even LTS line.
 - [Verify commands before giving them](verify-commands-before-giving-them.md) — test the exact command, name the shell, one line or a script; the company registry hangs anything that ignores the repo .npmrc.
+- [Answer at the owner's length](answer-at-the-users-length.md) — a "right?" question gets yes or no, plus the one point that matters most.
 - [Short task reports](short-task-reports.md) — one-line commit message; the closing report says what was done, briefly.
 - [Check editor errors too](check-editor-errors-too.md) — green CLI checks are not enough; read the editor's errors for every file written, config files included.
 - [The factory is a plugin](factory-as-plugin.md) — how this repo turns it on, the trap that breaks a bundled script, and the one thing a plugin cannot do.
