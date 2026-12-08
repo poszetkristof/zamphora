@@ -6,6 +6,7 @@ packages:
 # Each version is written once, here, so all packages use the same one.
 # A package.json asks for it with "catalog:" instead of a number.
 catalog:
+  "@anthropic-ai/sdk": 1.15.0
   "@base-ui/react": 1.9.0
   "@codegenie/serverless-express": 5.0.0
   "@nestjs/cli": 12.0.15

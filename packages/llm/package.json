@@ -17,7 +17,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zamphora/contracts": "workspace:*"
+    "@anthropic-ai/sdk": "catalog:",
+    "@zamphora/contracts": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "eslint": "catalog:",

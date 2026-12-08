@@ -599,10 +599,26 @@ differently, so string matching breaks in silence on an upgrade (ADR-0005).
 background workflow can retry them at most twice (ADR-0014, `05-patterns.md` §8). The adapter
 itself stays a function that returns a value.
 
-**One thing to confirm in the first task:** the exact error shape the provider returns when the
-credit balance is empty. It is not written in any input to this role. Until it is confirmed, an
-unrecognised provider error maps to `provider-unavailable`, which is the safe direction — the person
-is told trying again may work, and one call is not made twice.
+**How each provider error maps to a code** (T-017, checked against Anthropic's
+[API errors](https://platform.claude.com/docs/en/api/errors) page on 2026-12-08). The adapter reads
+the HTTP status, the error `type` and `error.details.error_code`. It never reads the message,
+because Anthropic says its wording can change.
+
+| What the provider sends | Code |
+| --- | --- |
+| The SDK stopped waiting after 18,000 ms, a 408, a 504, or any error of type `timeout_error` | `provider-timeout` |
+| 429 | `provider-throttled` |
+| 429 with `error_code` `enforced_spend_limit_reached` or `contract_spend_limit_reached` | `no-credit` |
+| 402 `billing_error` | `no-credit` |
+| 500, 503, 529, or any other 5xx | `provider-unavailable` |
+| Any other 4xx, such as 400, 401 or 413 | `provider-bad-request` |
+| A network failure, or an error that is not from the API | `provider-unavailable` |
+
+**The empty credit balance is still not certain.** The errors page names no code for an empty
+prepaid balance. A 429 spend-limit code means the account may not spend more this month and does not
+come with a `retry-after` header, and a 402 means a billing problem, so both are `no-credit`. If an
+empty balance arrives as a plain 400, it becomes `provider-bad-request`. The person sees the same
+"will not work now" sentence, and neither code is ever retried. Only the log name is different.
 
 ## 9a. This is Zod 4, and three habits from Zod 3 fail silently here
 
@@ -677,7 +693,7 @@ answer schema only in `packages/llm`** — it is a wire type, and `packages/llm`
 
 | What | Why it is not settled | What to do |
 | --- | --- | --- |
-| The provider's error shape for an empty credit balance | Not in any input | Confirm against the provider's documentation in the first task |
+| The provider's error shape for an empty credit balance | Anthropic's errors page names no code for it (checked 2026-12-08, T-017) | §9 maps a 402 and the 429 spend-limit codes to `no-credit`. When the balance first runs out, read the log line and add its shape to §9 |
 
 ## 11a. Changing a schema after something has shipped
 

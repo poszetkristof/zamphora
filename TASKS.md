@@ -519,18 +519,44 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-017 — Anthropic adapter
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-016
 - **Spec:** `docs/500-engineering/03-api-spec.md` §4c and "The three request numbers", and
   `docs/500-engineering/01-contracts.md` §9
-- **Files:** `packages/llm/src/adapters/{anthropic.ts,anthropic.test.ts}` · `packages/llm/package.json`
+- **Files:** `packages/llm/src/adapters/anthropic-{provider,prompt,cost,errors}.ts` and
+  `anthropic-{provider,cost}.test.ts` · `packages/llm/package.json`
 - **Acceptance:**
-  - [ ] `maxRetries: 0`, `timeout: 18_000` in milliseconds, `max_tokens: 1024`, structured output
-  - [ ] The model id is a parameter, never a constant in the adapter (ADR-0006, ADR-0017)
-  - [ ] The cost is computed from the `usage` block, in millionths of a dollar (NFR-10)
-  - [ ] Every provider error becomes the code that §9 names
-  - [ ] **No test calls the Anthropic API.** The tests use a fake HTTP layer
+  - [x] `maxRetries: 0`, `timeout: 18_000` in milliseconds, `max_tokens: 1024`, structured output
+  - [x] The model id is a parameter, never a constant in the adapter (ADR-0006, ADR-0017)
+  - [x] The cost is computed from the `usage` block, in millionths of a dollar (NFR-10)
+  - [x] Every provider error becomes the code that §9 names
+  - [x] **No test calls the Anthropic API.** The tests use a fake HTTP layer
 - **Verify:** `pnpm --filter @zamphora/llm test && pnpm lint`
+
+> **Note:** 60 tests passed in the package, 37 of them new. **The owner decided (2026-12-08):** four files,
+> one per topic. `anthropic-provider.ts` is the main one; the prompt, the cost and the error map each
+> have their own. They sit flat in `adapters/`, because the lint border refuses `../../`. **The owner confirms
+> `@anthropic-ai/sdk` 1.15.0 at this checkpoint.** ADR-0005 names the SDK, but no gate accepted a
+> version. 1.16.0 was younger than 7 days. `zod` is now a dependency of `packages/llm` too,
+> because the adapter turns `ModelAnswer` into the JSON schema, with the SDK's own
+> `transformJSONSchema`. The tests replace `fetch`, so no test leaves the machine. One test waits
+> 18 seconds on fake timers and gets `provider-timeout`. Every error test also checks that exactly
+> one HTTP call was made, which proves `maxRetries: 0`. **The error map is now in
+> `01-contracts.md` §9.** Anthropic's errors page names no code for an empty prepaid balance, so a
+> 402 and the two 429 spend-limit codes are `no-credit`, and §11 says what to check when the
+> balance first runs out. A `stop_reason` other than `end_turn`, `refusal` or `max_tokens` is
+> `answer-unreadable`. **The price table lives in the adapter**, keyed by the three model ids, with
+> `costMicroUsd()`, which rounds up. The prices are in cents per million tokens, the unit of
+> Anthropic's price list. The allowed list stays in `apps/api` (`03-api-spec.md` §6):
+> T-025 should write `ALLOWED_MODEL_IDS satisfies readonly AnthropicModelId[]`, so an id with no price
+> does not compile. **The system prompt is a draft.** It takes the meanings from `00-prd.md` §5.2, and
+> the golden set measures it. **A risk for the golden-set run:** Haiku 5.5 and Sonnet 5.5 think by
+> default, and thinking tokens count against `max_tokens: 1024`, so they may return
+> `answer-truncated` more often. Haiku 4.5, the default, does not think. **Outside the Files list:**
+> the catalog line in `pnpm-workspace.yaml`, `pnpm-lock.yaml`, and `01-contracts.md` §9 and §11.
+> **Not done:** `index.ts` does not export the adapter, because it is not in the Files list. F-4
+> needs it. A subpath export such as `@zamphora/llm/anthropic` would keep the SDK out of the `api`
+> Lambda, which never calls the model.
 
 ---
 
