@@ -382,28 +382,46 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-011 — Primitives and ids
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-010
 - **Spec:** `docs/500-engineering/01-contracts.md` §2, §2.1 and §2.2
 - **Files:** `packages/contracts/src/{common.ts,common.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] Every primitive in §2, with the two composite ids of §2.1
-  - [ ] A test shows an id with a `#` survives `encodeURIComponent` and back
-  - [ ] The two types of §2.2 are **not** here. They live in `apps/api`
+  - [x] Every primitive in §2, with the two composite ids of §2.1
+  - [x] A test shows an id with a `#` survives `encodeURIComponent` and back
+  - [x] The two types of §2.2 are **not** here. They live in `apps/api`
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 34 tests passed. `PotId` is `z.uuid()`, not the `z.string().uuid()` that §2 shows,
+> because §9a says to use the current Zod 4 spelling. A test also shows that an id sent without
+> encoding is cut at the `#`. The test that a plain `string` is not a `PotId` runs in the
+> type-check, and removing the brand made the type-check fail. `index.ts` needed no change: it
+> already exports `common.js`. Started before T-010's CI run, which waits for the owner's push.
 
 ### T-012 — The words the model may use, and its answer
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-011
 - **Spec:** `docs/500-engineering/01-contracts.md` §3, §4, §4.1, §4.2 and §9a
 - **Files:** `packages/contracts/src/{verdicts.ts,verdicts.test.ts,model-answer.ts,model-answer.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] The ten verdict codes and the three bands are `const` lists, and the schemas are built from
+  - [x] The ten verdict codes and the three bands are `const` lists, and the schemas are built from
         them. **No meaning of a code is written here** (`stack.md` §5)
-  - [ ] Every cross-field rule of §4.1 has a passing and a failing test
-  - [ ] Custom messages use Zod 4's single `error` parameter (§9a)
+  - [x] Every cross-field rule of §4.1 has a passing and a failing test
+  - [x] Custom messages use Zod 4's single `error` parameter (§9a)
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 94 tests passed in the package. **The owner decided (2026-12-08):** `followUpDays` set
+> to `null` on a `likely` or `unsure` answer with a real verdict is not a failure. The answer is
+> shown and no task is offered, like days outside 1 to 30. It is case 4 in `01-contracts.md` §4.1.
+> `ModelAnswer` keeps the refinements, which `z.toJSONSchema` ignores, so the same object still
+> gives the provider schema. A test checks that schema has every field in `required` and
+> `additionalProperties: false`. The range check and the 400-character cut are a separate function,
+> `normaliseModelAnswer`, because they never fail. It also returns which fields it fixed, so
+> the API can log how often the model gets them wrong (owner, 2026-12-08). The field `band` is now
+> `confidenceBand`, in the code and in `05-patterns.md` §4 and `01-contracts.md` §4 and §7 (owner). Also here, because §4.2 is in this task's spec
+> and no other task builds it: `AssessmentRequest`, with `POT_NAME_MAX` in a new `pots.ts`. T-013
+> adds the rest of `pots.ts`.
 
 ### T-013 — Photo and pots
 

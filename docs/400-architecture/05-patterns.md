@@ -295,7 +295,7 @@ afterwards:
 
 | Field | Type | Null when |
 | --- | --- | --- |
-| `band` | one of `likely`, `unsure`, `cannot-tell` | never |
+| `confidenceBand` | one of `likely`, `unsure`, `cannot-tell` | never |
 | `verdict` | one of the ten codes in `00-prd.md` §5.2 | the band is `cannot-tell` |
 | `nextAction` | text | the band is `cannot-tell` |
 | `followUpDays` | whole number | the band is `cannot-tell`, or the verdict is `nothing-wrong` |
