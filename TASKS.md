@@ -341,22 +341,37 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-010 — CI matches the pipeline spec
 
-- **Status:** `[ ]`
+- **Status:** `[~]`
 - **Depends on:** T-005, T-007, T-008, T-009
 - **Spec:** `docs/800-infra/04-ci-cd.md` §5 and §6.1
 - **Files:** `.github/workflows/ci.yml` · `.github/workflows/codeql.yml` ·
   `apps/api/test/workflow-files.test.ts`
 - **Acceptance:**
-  - [ ] Every item in the "Work owed" box of §6.1 is done: pnpm everywhere, the pnpm store cache,
+  - [x] Every item in the "Work owed" box of §6.1 is done: pnpm everywhere, the pnpm store cache,
         an `infra-assert` job inside `ci-ok`, a `paths` filter, every `uses:` pinned to a full
         commit SHA
-  - [ ] **The `detect` job is deleted in this change**, because `package.json` now exists (§6.1)
-  - [ ] The `test` job is a matrix over `apps/web`, `apps/api` and `packages/contracts`, and runs
+  - [x] **The `detect` job is deleted in this change**, because `package.json` now exists (§6.1)
+  - [x] The `test` job is a matrix over `apps/web`, `apps/api` and `packages/contracts`, and runs
         `type-check` and then `test`
-  - [ ] A pull request that deletes a test file fails unless the commit message says
+  - [x] A pull request that deletes a test file fails unless the commit message says
         `DELETE_TESTS: <reason>`
-  - [ ] `workflow-files.test.ts` asserts that every workflow names a `paths` filter (NFR-52)
+  - [x] `workflow-files.test.ts` asserts that every workflow names a `paths` filter (NFR-52)
 - **Verify:** push the branch and read the result of `ci-ok` and CodeQL in GitHub. Both are green
+
+> **Note:** Waiting for the owner's push, the only step left. **The owner decided (2026-12-08):**
+> the path filter is a `changes` job, not `on: paths`, because GitHub leaves a required check
+> waiting for ever when `on: paths` skips its workflow. `codeql.yml` has no filter, because the code
+> scanning rule blocks a pull request with no CodeQL result. The NFR-52 test checks this. It also
+> checks the SHA pins and that `ci-ok` waits for every job. Each was proven by breaking `ci.yml` on
+> purpose. On a pull request, Turborepo `--affected` skips a workspace that did not change
+> (ADR-0001 rule 6, per app). That part is proven only by the first real pull request. So is the
+> `deleted-tests` step: proving it locally needed `git commit`, which this project does not allow
+> me. pnpm comes from `npm install -g`, because the allow-list accepts only GitHub's own actions.
+> Outside the Files list: `.github/actions/setup/action.yml` (the shared setup steps) and `test` in
+> `apps/api/tsconfig.json`. `pnpm audit` found 1 critical and 2 high in `cross-spawn`, under ESLint.
+> The lock file now has `cross-spawn` 7.1.2 and `minimatch` 11.0.10, inside ESLint's own ranges,
+> so no `package.json` changed. One low remains, from `@nestjs/cli`, and low does not fail. Not
+> done: the Turborepo cache in the Actions cache (§5), which was not in this list.
 
 ---
 
