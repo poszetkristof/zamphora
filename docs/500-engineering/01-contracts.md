@@ -316,17 +316,19 @@ three types, and every message that names the accepted formats names three.
 ```ts
 export const POT_NAME_MIN = 1;
 export const POT_NAME_MAX = 60;
+export const POT_ROOM_MIN = 1;
+export const POT_ROOM_MAX = 60;
 
 export const Pot = z.object({
   id:        PotId,
   name:      z.string().min(POT_NAME_MIN).max(POT_NAME_MAX),
-  room:      z.string().min(1).max(60),
+  room:      z.string().min(POT_ROOM_MIN).max(POT_ROOM_MAX),
   createdAt: IsoInstant,
 });
 
 export const CreatePotRequest = z.strictObject({
   name: z.string().min(POT_NAME_MIN).max(POT_NAME_MAX),
-  room: z.string().min(1).max(60),
+  room: z.string().min(POT_ROOM_MIN).max(POT_ROOM_MAX),
 });
 
 export const PotListResponse = z.object({ pots: z.array(Pot) });
@@ -338,9 +340,9 @@ Two things about `name`. It is **shown exactly as the person typed it and is nev
 (US-11 AC-3) — it is the one string in the whole flow with no message key. And two pots may share a
 name; the room is what tells them apart (US-15 AC-6), so there is no uniqueness rule.
 
-`room` is required and is capped at 60 characters. **Neither of those two facts is in an input**, and
-`00-prd.md` does not fill the hole either. US-15 AC-2 asks for two fields and AC-4 gives a length
-rule for the name only. See §11.
+`room` is required and is capped at 60 characters. **The owner decided this on 2026-12-08 (T-013).**
+The stories did not say: US-15 AC-2 asks for two fields, and AC-4 gives a length rule for the name
+only.
 
 ## 7. Assessments and care tasks
 
@@ -461,7 +463,7 @@ export const Problem = z.object({
   detail:    z.string(),     // fixed English, one per code, from a closed map. See below
 
   // Extension members.
-  code:      FailureCode,
+  code:      ApiFailureCode.catch('unknown'),  // an old app version reads a newer code as unknown
   retryHint: RetryHint,
   details:   z.record(z.string(), z.unknown()).optional(),
 });
@@ -649,7 +651,7 @@ The check on this file is that no schema has only one user. This table is that c
 | `ACCEPTED_PHOTO_TYPES`, `MIN_SHORT_SIDE_PX`, `MAX_LONG_SIDE_PX`, `MAX_PHOTO_BYTES` | Check and resize before uploading | Check again after receiving |
 | `FOLLOW_UP_DAYS_MIN/MAX` | Decide whether the task button is drawn | Decide whether the task route refuses |
 | `Pot`, `PotListResponse` | Draw `PotPicker` | Read the pots of one owner |
-| `CreatePotRequest`, `POT_NAME_MIN/MAX` | Validate the form before sending | Validate the body again |
+| `CreatePotRequest`, `POT_NAME_MIN/MAX`, `POT_ROOM_MIN/MAX` | Validate the form before sending | Validate the body again |
 | `Assessment`, `AssessmentState`, `PhotoStatus`, `AssessmentAccepted`, `AssessmentEvent` | Show the waiting screen on the `202`, parse the stream event, draw SC-3, SC-4, SC-5 and SC-7 | Build the `202`, write the row, send the stream event |
 | `CreateCareTaskRequest` | Send the yes from SC-6 | Enforce NFR-31 |
 | `CareTask` | Draw the created-task row | Write the item |
@@ -669,7 +671,6 @@ answer schema only in `packages/llm`** — it is a wire type, and `packages/llm`
 
 | What | Why it is not settled | What to do |
 | --- | --- | --- |
-| Whether `room` is required on a pot, and its length | US-15 AC-2 says "two things" and gives a length rule for the name only. `00-prd.md` does not fill it | Ask the owner. This file assumes required, 1 to 60 characters |
 | The provider's error shape for an empty credit balance | Not in any input | Confirm against the provider's documentation in the first task |
 
 ## 11a. Changing a schema after something has shipped

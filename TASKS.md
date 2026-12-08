@@ -425,14 +425,18 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-013 — Photo and pots
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-011
 - **Spec:** `docs/500-engineering/01-contracts.md` §5 and §6
 - **Files:** `packages/contracts/src/{photo.ts,photo.test.ts,pots.ts,pots.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] `ACCEPTED_PHOTO_TYPES` is JPEG, PNG and WebP, and not GIF (gate 68)
-  - [ ] The size limits of §5 are named constants, with tests at the edges
+  - [x] `ACCEPTED_PHOTO_TYPES` is JPEG, PNG and WebP, and not GIF (gate 68)
+  - [x] The size limits of §5 are named constants, with tests at the edges
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 119 tests passed in the package. **The owner decided (2026-12-08):** a pot's room is
+> required, 1 to 60 characters, as `01-contracts.md` assumed. It is no longer open in §11. The room
+> limits are named constants, `POT_ROOM_MIN` and `POT_ROOM_MAX`, because the web form needs them too.
 
 ### T-014 — Assessments and care tasks
 
@@ -447,17 +451,26 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-015 — Failures
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-011
 - **Spec:** `docs/500-engineering/01-contracts.md` §8, §8.1, §8.2, §10 and §11b
 - **Files:** `packages/contracts/src/{problem.ts,problem.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] `Problem` follows RFC 9457. Every failure code of §8.1 is in one named `const` list, which
+  - [x] `Problem` follows RFC 9457. Every failure code of §8.1 is in one named `const` list, which
         also closes finding 50 (`01-test-cases.md` §11b asks for that list)
-  - [ ] `retryHint` is `may-work` or `will-not-work`, and each code has exactly one
-  - [ ] `Problem.detail` comes from the closed map of §11b
-  - [ ] The codes of §8.2 are not in the list the API may send
+  - [x] `retryHint` is `may-work` or `will-not-work`, and each code has exactly one
+  - [x] ~~`Problem.detail` comes from the closed map of §11b~~ Moved to T-021 (owner, 2026-12-08)
+  - [x] The codes of §8.2 are not in the list the API may send
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 138 tests passed in the package. `FAILURE_CODES` is the one list, built from
+> `API_FAILURE_CODES` (24) and `CLIENT_FAILURE_CODES` (4). `Problem.code` takes only the API list.
+> `RETRY_HINT` uses `satisfies Record<FailureCode, RetryHint>`, so a missing or extra code does not
+> compile. **The owner decided (2026-12-08):** the `detail` map lives in the API, as §11b says,
+> because only the API uses it. It moved to T-021. Done before T-014, because `Assessment` needs
+> `FailureCode`. **Also the owner's choice:** `Problem.code` uses `.catch("unknown")`. A phone running
+> an old app version reads a code added later as `unknown` and shows the general message, instead of
+> refusing the whole error body.
 
 ---
 
@@ -549,7 +562,8 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 - **Status:** `[ ]`
 - **Depends on:** T-006, T-015
-- **Spec:** `docs/500-engineering/03-api-spec.md` §2, the last four paragraphs
+- **Spec:** `docs/500-engineering/03-api-spec.md` §2, the last four paragraphs, and
+  `docs/500-engineering/01-contracts.md` §11b
 - **Files:** `apps/api/src/shared/presentation/{problem.filter.ts,problem.filter.test.ts}`
 - **Acceptance:**
   - [ ] Every failure answers `application/problem+json`, built by this one filter
@@ -557,6 +571,8 @@ A later task that needs a different shape is a blocked task, not a quiet change.
   - [ ] `type` is `https://zamphora.app/problems/<code>`
   - [ ] An unexpected exception answers `unknown` with `may-work`, and is logged
   - [ ] Nothing answers `403`
+  - [ ] `title` and `detail` come from one closed map, one fixed English sentence per API failure
+        code. A test asserts its keys are exactly `API_FAILURE_CODES` (moved from T-015)
 - **Verify:** `pnpm --filter @zamphora/api test`
 
 ### T-022 — The request deadline
