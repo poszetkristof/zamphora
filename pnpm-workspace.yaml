@@ -13,12 +13,20 @@ catalog:
   "@nestjs/core": 12.6.2
   "@nestjs/platform-express": 12.6.2
   "@nestjs/testing": 12.6.2
+  "@tailwindcss/postcss": 4.3.5
+  "@testing-library/dom": 10.4.2
+  "@testing-library/react": 16.3.3
+  "@testing-library/user-event": 14.6.13
   "@types/aws-lambda": 8.10.164
   "@types/express": 5.0.6
   "@types/node": 26.6.11
+  "@types/react": 19.3.3
+  "@types/react-dom": 19.3.0
   "@types/supertest": 7.2.1
+  "@vitejs/plugin-react": 6.3.0
   esbuild: 0.28.2
   eslint: 10.15.0
+  jsdom: 31.0.1
   next: 16.4.6
   prettier: 3.10.1
   prettier-plugin-tailwindcss: 0.8.1
@@ -27,6 +35,7 @@ catalog:
   reflect-metadata: 0.2.2
   rxjs: 7.8.2
   supertest: 7.3.2
+  tailwindcss: 4.3.5
   turbo: 2.11.13
   # typescript-eslint accepts only TypeScript below 6.1. Move to 7 when it accepts 7.
   typescript: 6.0.3
@@ -39,9 +48,8 @@ catalog:
 # A bad release is usually found and removed in that time.
 minimumReleaseAge: 10080
 
-# Only the packages listed here may run code during install. A script can run anything on your machine.
-# false means "skip its script, do not fail". esbuild's binary comes in its own package, so it
-# needs no script.
+# Only a package set to true may run code during install, because a script can run anything.
+# false skips the script without failing: esbuild needs none, its binary comes in its own package.
 allowBuilds:
   esbuild: false
 

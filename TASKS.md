@@ -288,21 +288,32 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-008 — Web app skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/02-web-spec.md` §1 and §2, and `docs/ADR/0010-serve-the-web-and-the-api-from-one-origin.md`
 - **Files:** `apps/web/{package.json,next.config.ts,tsconfig.json,vitest.config.ts,postcss.config.mjs}`
   · `apps/web/src/app/{layout.tsx,page.tsx}` · `apps/web/src/app/[locale]/{layout.tsx,page.tsx}` ·
   `apps/web/src/package-rules.test.ts`
 - **Acceptance:**
-  - [ ] Next.js 16 with `output: 'export'`. `generateStaticParams` returns exactly `hu` and `en`
-  - [ ] Tailwind is set up. The tokens arrive in T-026
-  - [ ] Vitest runs with `jsdom` and the React plugin (ADR-0013)
-  - [ ] `package-rules.test.ts` reads `apps/web/package.json` and fails on any `@aws-sdk/*` or
+  - [x] Next.js 16 with `output: 'export'`. `generateStaticParams` returns exactly `hu` and `en`
+  - [x] Tailwind is set up. The tokens arrive in T-026
+  - [x] Vitest runs with `jsdom` and the React plugin (ADR-0013)
+  - [x] `package-rules.test.ts` reads `apps/web/package.json` and fails on any `@aws-sdk/*` or
         `@anthropic-ai/sdk` (`00-conventions.md` §3)
-  - [ ] **The owner confirms React Testing Library at this checkpoint**, for the same reason as
+  - [x] **The owner confirms React Testing Library at this checkpoint**, for the same reason as
         `supertest` in T-006
 - **Verify:** `pnpm --filter @zamphora/web build && pnpm --filter @zamphora/web test`
+
+> **Note:** The build prerendered exactly `/hu` and `/en`, with `<html lang="hu">` and
+> `<html lang="en">`. 5 tests passed. **The owner accepted** React Testing Library,
+> `@testing-library/dom` and `@testing-library/user-event`, installed now, and a test that was then
+> deleted proved them with `jsdom` and the React plugin. Outside the Files list:
+> `app/globals.css` (only the Tailwind import, T-026 adds the tokens), `app/not-found.tsx` (the
+> 404 had no `<html>`, see `02-web-spec.md` §2), and `LOCALES` with `Locale` in
+> `packages/contracts/src/common.ts` plus its test, copied from `01-contracts.md` §2, so the web app
+> never holds a second copy. T-011 adds the rest of that file. `package-rules.test.ts` runs in the
+> `node` environment, because it reads a file. Run `pnpm --filter @zamphora/contracts build` first
+> when the Verify command runs alone, because the web build reads `LOCALES` from `dist/`.
 
 ### T-009 — Infrastructure app skeleton
 
@@ -1425,8 +1436,9 @@ it assumes, and the owner can change it at that task's checkpoint.
 2. **No spec names an i18n library**, and adding one is the owner's decision
    (`00-conventions.md` §12). T-027 imports the two JSON files directly, which a static export
    allows.
-3. **React Testing Library is named only by the `testing-patterns` skill.** No gate accepted it.
-   T-008 asks the owner. `jsdom` is accepted by ADR-0013. The owner accepted `supertest` at T-006.
+3. **Closed.** The owner accepted `supertest` at T-006, and React Testing Library with
+   `@testing-library/dom` and `@testing-library/user-event` at T-008. `jsdom` is accepted by
+   ADR-0013.
 4. **Sign-in cannot be tried without a deploy**, because the local environment uses the `dev`
    Cognito pool (`00-environments.md` §2). So gates 69 and 71 stop F-1, not only the release.
 5. **`00-environments.md` §10 step 1 deploys "the `dev` stacks" before CI exists.** Four of the seven

@@ -65,6 +65,13 @@ JavaScript loads and it costs nothing on the client. It reads `Accept-Language`,
 Hungarian is preferred and `en` in every other case. Building it is 800 Infra's, wiring it is this
 spec's.
 
+**Where `<html lang>` lives.** `<html>` must carry `lang="hu"` or `lang="en"`, and only the
+`[locale]` segment knows which. So `app/[locale]/layout.tsx` renders `<html>` and `<body>`, and
+`app/layout.tsx` only imports `globals.css` and passes its children through. Two pages sit outside
+`[locale]` and render their own `<html lang="en">`: `app/page.tsx` (`/`, seen only locally,
+because CloudFront redirects first) and `app/not-found.tsx` (the 404). Both offer the two languages,
+each named in itself, so they need no message file.
+
 **Sign-in is not a route in this app.** `AppFrame` in state `signed-out` sends the person to
 `/api/auth/sign-in?locale=<locale>` with a full page navigation. The sign-in pages are Cognito's own
 (ADR-0003, gate 32). Do not build a sign-in screen in this repository.
