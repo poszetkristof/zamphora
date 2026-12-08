@@ -11,7 +11,10 @@ export const CareTask = z.object({
 })
 export type CareTask = z.infer<typeof CareTask>
 
-// On an "unsure" result the API writes a task only when this is true. A caller who forgets it is refused.
+/**
+ * On an "unsure" result the API writes a task only when confirmedUnsure is true.
+ * A caller who forgets it is refused.
+ */
 export const CreateCareTaskRequest = z.strictObject({
   assessmentId: AssessmentId,
   confirmedUnsure: z.boolean().default(false),

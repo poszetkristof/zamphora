@@ -224,6 +224,14 @@ config and ignore files too. A comment must make sense alone: give the reason, n
 const upload = await resizeToLongestEdge(file, 1000)
 ```
 
+**A comment on an exported declaration, or on a field of one, is JSDoc**, because the editor shows it
+on hover wherever the name is used. A comment inside a function body stays `//`.
+
+```ts
+/** Each call to assess() is one paid call in production, so tests assert on this number. */
+get callCount(): number {
+```
+
 No commented-out code. No `TODO`. Update the comment when you change the code.
 
 User-facing text lives in the i18n message files, never inline. Sentence case. Say what happened and

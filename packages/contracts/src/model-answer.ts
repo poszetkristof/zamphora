@@ -9,7 +9,7 @@ export const FOLLOW_UP_DAYS_MAX = 30
 
 const RETAKE_ADVICE_MAX = 4
 
-// Anthropic cannot check rules between fields, so we check them when the answer arrives.
+/** Anthropic cannot check rules between fields, so we check them when the answer arrives. */
 export const ModelAnswer = z
   .strictObject({
     confidenceBand: ConfidenceBand,
@@ -54,8 +54,10 @@ export type NormalisedAnswer = {
   changed: NormalisedField[]
 }
 
-// Fixes two small mistakes instead of rejecting the answer: cuts a too long nextAction, and makes
-// followUpDays outside 1 to 30 null (no care task). `changed` lists the fixes, for the API's log.
+/**
+ * Fixes two small mistakes instead of rejecting the answer: cuts a too long nextAction, and makes
+ * followUpDays outside 1 to 30 null (no care task). `changed` lists the fixes, for the API's log.
+ */
 export function normaliseModelAnswer(answer: ModelAnswer): NormalisedAnswer {
   const changed: NormalisedField[] = []
 
@@ -78,9 +80,9 @@ export function normaliseModelAnswer(answer: ModelAnswer): NormalisedAnswer {
   }
 }
 
-// The photo and the name come from the user, so both are untrusted.
+/** The photo and the name come from the user, so both are untrusted. */
 export const AssessmentRequest = z.strictObject({
-  // Never the uploaded file: it can hold the GPS position of the person's home.
+  /** Never the uploaded file: it can hold the GPS position of the person's home. */
   photoJpeg: z.instanceof(Uint8Array),
   plantName: z.string().max(POT_NAME_MAX),
   locale: Locale,

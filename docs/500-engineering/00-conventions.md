@@ -111,6 +111,9 @@ These five come from `CLAUDE.md` and hold everywhere outside a test file.
   file, config and ignore files too. A comment must make sense alone: give the reason, not only a
   pointer like "ADR-0012 rule 2". No commented-out code and no `TODO`. A longer explanation goes in
   `docs/` or in an ADR.
+- **A comment on an exported declaration, or on a field of one, is JSDoc** (`/** … */`). The
+  editor shows JSDoc when a developer points at the name anywhere it is used, and it ignores `//`
+  (owner, 2026-12-08). A comment inside a function body stays `//`.
 
 ### `type` or `interface` — three rules, and the reason for each
 

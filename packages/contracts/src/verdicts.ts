@@ -24,7 +24,7 @@ export const RETAKE_ADVICE = [
 export const RetakeAdvice = z.enum(RETAKE_ADVICE)
 export type RetakeAdvice = z.infer<typeof RetakeAdvice>
 
-// Add a code only after the review of the first 20 real answers.
+/** Add a code only after the review of the first 20 real answers. */
 export const VERDICT_CODES = [
   "water-too-much",
   "water-too-little",

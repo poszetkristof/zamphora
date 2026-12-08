@@ -13,11 +13,11 @@ export type IsoInstant = z.infer<typeof IsoInstant>
 export const CalendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 export type CalendarDay = z.infer<typeof CalendarDay>
 
-// Both ids contain a "#". Encode them in a URL, because a raw "#" cuts the value in half.
+/** Both ids contain a "#". Encode them in a URL, because a raw "#" cuts the value in half. */
 export const AssessmentId = z.string().min(1).brand<"AssessmentId">()
 export type AssessmentId = z.infer<typeof AssessmentId>
 
-// Only apps/api creates these ids. The browser only sends them back.
+/** Only apps/api creates these ids. The browser only sends them back. */
 export const assessmentId = (potId: PotId, createdAt: string): AssessmentId =>
   `${potId}#${createdAt}` as AssessmentId
 

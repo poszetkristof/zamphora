@@ -33,7 +33,7 @@ export const API_FAILURE_CODES = [
 export const ApiFailureCode = z.enum(API_FAILURE_CODES)
 export type ApiFailureCode = z.infer<typeof ApiFailureCode>
 
-// These happen in the browser, before or instead of a request, so the API never sends them.
+/** These happen in the browser, before or instead of a request, so the API never sends them. */
 export const CLIENT_FAILURE_CODES = [
   "offline",
   "client-deadline",
@@ -45,7 +45,10 @@ export const FAILURE_CODES = [...API_FAILURE_CODES, ...CLIENT_FAILURE_CODES] as 
 export const FailureCode = z.enum(FAILURE_CODES)
 export type FailureCode = z.infer<typeof FailureCode>
 
-// Decides whether a try-again button is drawn, so a wrong hint can start a paid call for nothing.
+/**
+ * Decides whether a try-again button is drawn.
+ * A wrong hint can start a paid call for nothing.
+ */
 export const RETRY_HINT = {
   "not-signed-in": "will-not-work",
   "not-found": "will-not-work",
@@ -77,13 +80,13 @@ export const RETRY_HINT = {
   "upload-failed": "may-work",
 } as const satisfies Record<FailureCode, RetryHint>
 
-// The RFC 9457 error body. z.object, because the RFC says a reader must ignore unknown fields.
+/** The RFC 9457 error body. z.object, because the RFC says a reader must ignore unknown fields. */
 export const Problem = z.object({
   type: z.url(),
   title: z.string(),
   status: z.int().min(400).max(599),
   detail: z.string(),
-  // A phone with an old app version may get a newer code. It reads it as "unknown", not as a crash.
+  /** An old app version may get a newer code. It reads it as "unknown", not as a crash. */
   code: ApiFailureCode.catch("unknown"),
   retryHint: RetryHint,
   details: z.record(z.string(), z.unknown()).optional(),

@@ -1,4 +1,4 @@
-// No GIF: a phone never makes one, and the image library had a security hole in its GIF reader.
+/** No GIF: a phone never makes one, and the image library had a security hole in its GIF reader. */
 export const ACCEPTED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const
 
 export const MIN_SHORT_SIDE_PX = 200

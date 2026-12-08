@@ -232,7 +232,7 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-006 — API app skeleton and the health route
 
-- **Status:** `[~]`
+- **Status:** `[x]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/03-api-spec.md` §1 and §2 (the `GET /api/health` row), and
   `docs/context/stack.md` §5
@@ -341,7 +341,7 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-010 — CI matches the pipeline spec
 
-- **Status:** `[~]`
+- **Status:** `[x]`
 - **Depends on:** T-005, T-007, T-008, T-009
 - **Spec:** `docs/800-infra/04-ci-cd.md` §5 and §6.1
 - **Files:** `.github/workflows/ci.yml` · `.github/workflows/codeql.yml` ·
@@ -358,7 +358,7 @@ A later task that needs a different shape is a blocked task, not a quiet change.
   - [x] `workflow-files.test.ts` asserts that every workflow names a `paths` filter (NFR-52)
 - **Verify:** push the branch and read the result of `ci-ok` and CodeQL in GitHub. Both are green
 
-> **Note:** Waiting for the owner's push, the only step left. **The owner decided (2026-12-08):**
+> **Note:** The owner pushed the branch, saw `ci-ok` and CodeQL green, and merged it (2026-12-08). **The owner decided (2026-12-08):**
 > the path filter is a `changes` job, not `on: paths`, because GitHub leaves a required check
 > waiting for ever when `on: paths` skips its workflow. `codeql.yml` has no filter, because the code
 > scanning rule blocks a pull request with no CodeQL result. The NFR-52 test checks this. It also
@@ -491,18 +491,31 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-016 — `LlmProvider` port and the stub
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-012, T-015
 - **Spec:** `docs/ADR/0005-one-model-call-behind-a-port-with-structured-output.md`,
   `docs/500-engineering/00-conventions.md` §5, and `docs/600-qa/001-photo-assessment/00-test-plan.md`
   §5 rule 4
 - **Files:** `packages/llm/src/{port.ts,failures.ts,stub.ts,stub.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] `assess()` returns a parsed answer or a named failure. It never throws a vendor error
-  - [ ] The stub can return any answer, fail with each retryable error a set number of times, return
+  - [x] `assess()` returns a parsed answer or a named failure. It never throws a vendor error
+  - [x] The stub can return any answer, fail with each retryable error a set number of times, return
         each failure, and wait a set number of milliseconds
-  - [ ] The stub counts its calls, so a test can assert NFR-04
+  - [x] The stub counts its calls, so a test can assert NFR-04
 - **Verify:** `pnpm --filter @zamphora/llm test`
+
+> **Note:** 23 tests passed. The eight named failures are the list in `01-contracts.md` §9, and
+> `RETRYABLE_LLM_FAILURES` names the three the workflow may try again. **A shape fixed here:** the
+> outcome carries `usage`, the input and output token counts, because the API computes the cost from
+> them (`03-api-spec.md` §4 step 5 and §11). A failure carries `usage` too, because a refused, cut
+> off or unreadable answer is still paid for. It is `null` when no answer came back. The model id is
+> not in the outcome: the API reads it from `CONFIG` and already knows it. **The stub returns a
+> retryable failure as a value**, as the port does. The "throw" in `00-test-plan.md` §5 rule 4
+> happens one level up: the `assess` handler throws those three names. The stub refuses an answer
+> that breaks the `ModelAnswer` rules, because the real adapter would turn it into
+> `answer-unreadable`. It also keeps each request, so a test can check what the API sends. Not
+> changed, outside the Files list: the comment on `passWithNoTests` in `packages/llm/vitest.config.ts`
+> says the package has no port yet, which is no longer true.
 
 ### T-017 — Anthropic adapter
 

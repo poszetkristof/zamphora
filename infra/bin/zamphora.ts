@@ -16,7 +16,7 @@ function isEnvName(value: unknown): value is EnvName {
   return ENV_NAMES.some((name) => name === value)
 }
 
-// The environment comes from the command line: cdk deploy -c env=dev.
+/** The environment comes from the command line: cdk deploy -c env=dev. */
 export function createApp(app: App = new App()): { app: App; env: ZamphoraEnv } {
   const name: unknown = app.node.tryGetContext("env")
   if (!isEnvName(name)) {

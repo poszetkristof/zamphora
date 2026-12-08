@@ -10,7 +10,7 @@ export function generateStaticParams(): { locale: Locale }[] {
   return LOCALES.map((locale) => ({ locale }))
 }
 
-// Only the listed locales are built. Any other first segment is a 404, not a third language.
+/** Only the listed locales are built. Any other first segment is a 404, not a third language. */
 export const dynamicParams = false
 
 export default async function LocaleLayout({ children, params }: Props): Promise<ReactNode> {
