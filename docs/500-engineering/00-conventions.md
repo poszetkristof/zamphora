@@ -31,7 +31,15 @@ One repository, `zamphora` (ADR-0001). Four workspace packages and one infrastru
 - A dependency used by two or more packages has its version named once, in the `catalog:` of
   `pnpm-workspace.yaml`. The package writes `"catalog:"`.
 - Every package has an `exports` field, so no package can reach into another's internals.
-- `allowBuilds` lists every package allowed to run an install script. Nothing else may.
+- **A package under `packages/` is compiled before anyone imports it** (the owner chose this at
+  T-004). `tsc -p tsconfig.build.json` writes `dist/index.js` and `dist/index.d.ts`, and `exports`
+  points at those two files. The reason: `nest build` is `tsc`, and it must see only types from
+  another package, or its own output folder changes. Turborepo builds the package first, because
+  `test`, `type-check`, `lint` and `dev` depend on `^build`. The package uses `NodeNext`, so every
+  relative import ends in `.js`.
+- `allowBuilds` lists every package allowed to run an install script. Nothing else may. pnpm 12
+  stops the install on any package that has a script and is not listed, so a package whose script
+  is not needed is listed as `false`. esbuild is the first: its binary comes in its own package.
 - Never run `npm install` or `yarn`. Never commit `package-lock.json` or `yarn.lock`.
 
 ## 2. Where a file goes, before the borders between packages
@@ -78,6 +86,12 @@ written as permissions rather than as advice, because "keep the layers clean" ca
 | One CDK stack per unit (ADR-0001 rule 5) | 800 Infra owns it. A CDK assertion test counts the stacks | `infra-assert` |
 | Every workflow is filtered by path (ADR-0001 rule 6) | A test that reads each workflow file and asserts it names a `paths` filter (NFR-52) | `test` |
 
+**Inside an app, use `@/` for an import that climbs two folders or more.** The lint pattern
+`../../*` refuses `../../../shared/x.js`, so write `@/shared/x.js`. `@/*` maps to `src/*` in the
+app's `tsconfig.json`. `nest build` rewrites it to a relative path in `dist/`, and Vitest reads it
+with `resolve: { tsconfigPaths: true }`, which Vite 8 has built in. Never use `@/` to reach another
+package: that is still the package name.
+
 **ESLint core rules only.** No new lint plugin is added in run 1. `no-restricted-imports` is part of
 ESLint, and `typescript-eslint` is already required by ADR-0012, so nothing new is accepted here.
 
@@ -93,8 +107,10 @@ These five come from `CLAUDE.md` and hold everywhere outside a test file.
   code, a task kind or a status. Every one of those is a named `const` list. It lives in
   `packages/contracts` if the value crosses the wire, and beside the code that uses it if it does not
   — `01-contracts.md` §2.2 has the two cases where it does not.
-- **Comments are two lines at most**, in plain English, and explain *why*. No commented-out code and
-  no `TODO`. A longer explanation goes in `docs/` or in an ADR.
+- **Comments are two lines at most**, in plain B1 English, and explain *why*. This holds in every
+  file, config and ignore files too. A comment must make sense alone: give the reason, not only a
+  pointer like "ADR-0012 rule 2". No commented-out code and no `TODO`. A longer explanation goes in
+  `docs/` or in an ADR.
 
 ### `type` or `interface` — three rules, and the reason for each
 
@@ -269,7 +285,7 @@ the architecture and the code agree.
 | NFR-03 ≤ 18,000 ms model call | `packages/llm` constant `MODEL_TIMEOUT_MS = 18_000`, passed as an `AbortSignal` to the adapter | `test` |
 | NFR-04 at most 3 model calls, 1 normally | The `assess` handler calls `LlmProvider.assess()` on exactly one line. A stub counts calls in every failure case; three timeouts give exactly 3 | `test` |
 | NFR-05 only the workflow retries | The adapter builds its client with `maxRetries: 0`. No wait-and-try-again code exists anywhere. In the synthesised state machine, the `Assess` task's only `Retry` is on `Lambda.TooManyRequestsException`, with `MaxAttempts: 2`. The three provider errors are in its `Catch`, and `RetryOrStop` runs `Assess` again only while `callsMade` is under 3 (ADR-0018) | `test`, `infra-assert` |
-| NFR-06 ≤ 2,000 ms cold start | The functions are bundled by esbuild and run on Node 24. Not testable in CI; read `@initDuration` from the logs | runtime |
+| NFR-06 ≤ 2,000 ms cold start | The functions are bundled by esbuild and run on Node 26. Not testable in CI; read `@initDuration` from the logs | runtime |
 | NFR-07 ≤ 60,000 ms tap to result | `apps/web` constant `RESULT_DEADLINE_MS = 60_000`, the give-up timer on the waiting screen | `perf-flow` |
 | NFR-08 ≤ 1,000 ms stream delivery | `watch` reads the row every 500 ms | `e2e` |
 | NFR-10 ≤ $0.0040 per call, ≤ $0.012 per photo | `packages/llm` computes the cost from the `usage` block the API returns, never from an estimate, and returns it with the answer | `test` |

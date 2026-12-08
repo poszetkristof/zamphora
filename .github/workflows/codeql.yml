@@ -1,5 +1,8 @@
 name: CodeQL
 
+# No paths filter, the one exception to NFR-52: the code scanning rule blocks a pull request
+# that has no CodeQL result, so every pull request is analysed.
+
 on:
   push:
     branches: [main]
@@ -23,7 +26,7 @@ jobs:
     outputs:
       has_code: ${{ steps.check.outputs.has_code }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: check
         run: |
           if git ls-files '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' | grep -q .; then
@@ -43,9 +46,9 @@ jobs:
       # CodeQL reads its own workflow run to label the results. Without this it fails at the end.
       actions: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: github/codeql-action/init@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: javascript-typescript
           queries: security-and-quality
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

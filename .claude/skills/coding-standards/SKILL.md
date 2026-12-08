@@ -8,8 +8,8 @@ description: How code is organised and written in this repo — where a file goe
 **Reasoning lives in `docs/500-engineering/00-conventions.md`. This file is the rules.** Where the
 two disagree, the doc is right and this file is stale — say so rather than following it.
 
-Versions are pinned in `docs/context/stack.md`. The ones that change how you write code:
-**Next.js 16.3.3 · React 19.2.8 · Nest.js 11.2.3 · Zod 4.4.3 · TypeScript 6.0.3 · Vitest 4.**
+The majors that change how you write code (exact versions live only in `pnpm-workspace.yaml`):
+**Next.js 16 · React 19 · Nest.js 12 · Zod 4 · TypeScript 6 · Vitest 5.**
 
 ---
 
@@ -215,7 +215,9 @@ Guard clauses over nesting: return early, keep the happy path unindented. No boo
 take an options object or write two functions. `async` only when you `await`. Never leave a promise
 floating. If a function needs a comment explaining its second half, that half is a function.
 
-**Comments are one or two lines, plain English, and explain *why*.**
+**Comments are one or two lines, plain B1 English, and explain *why*.** This holds in every file,
+config and ignore files too. A comment must make sense alone: give the reason, not a pointer like
+"ADR-0012 rule 2".
 
 ```ts
 // Resize before upload: a phone photo is ~4 MB and the vision call is billed by image size.

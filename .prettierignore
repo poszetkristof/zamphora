@@ -1,7 +1,16 @@
 node_modules
 dist
 coverage
-package-lock.json
+pnpm-lock.yaml
+cdk.out
 
-# Drizzle owns these — generated SQL and snapshots, never hand-edited
-**/db/migrations/**
+# Prettier makes every row of a Markdown table the same width. Our long tables become unreadable.
+*.md
+
+# A script builds these files. Change the script's input, not the output.
+docs/design-preview.html
+docs/300-design/tokens.css
+factory/runs/*/design-reference/
+
+# Settings for this machine only. They are never committed.
+.claude/settings.local.json

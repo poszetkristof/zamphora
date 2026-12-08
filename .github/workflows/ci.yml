@@ -13,110 +13,143 @@ permissions:
   contents: read
 
 jobs:
-  # The specs are written before any code exists, so CI has to survive a repo with no package.json.
-  # Every job below runs its real steps only once this says yes.
-  detect:
+  # The paths filter lives here, not under on:. A workflow skipped by on: paths never reports
+  # ci-ok, and a required check that never reports blocks the pull request for ever.
+  changes:
     runs-on: ubuntu-latest
     outputs:
-      has_code: ${{ steps.check.outputs.has_code }}
+      code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v7
-      - id: check
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        # Only docs, factory, specs, .claude and Markdown count as "no code". Any other path is code,
+        # and so is a base commit that git cannot find, such as the first push of a branch.
         run: |
-          if [ -f package.json ]; then
-            echo "has_code=true" >> "$GITHUB_OUTPUT"
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE"...HEAD | grep -qvE '^(docs|factory|specs|\.claude)/|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
           else
-            echo "has_code=false" >> "$GITHUB_OUTPUT"
-            echo "No package.json yet — the spec run has not produced code. Skipping build steps." >> "$GITHUB_STEP_SUMMARY"
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "Only documents changed. Test, audit, infra-assert and build are skipped." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # Always runs: Prettier checks the Markdown too.
   quality:
-    needs: detect
+    needs: changes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        if: needs.detect.outputs.has_code == 'true'
-        with:
-          node-version: 24
-          cache: npm
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm ci
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm run format:check
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm run lint
-
-  # The factory wiring check used to run here. The line moved to the ai-factory plugin repo,
-  # which runs check-wiring and the generated-agent drift check in its own CI.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+      - run: pnpm lint
 
   audit:
-    needs: detect
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        if: needs.detect.outputs.has_code == 'true'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version: 24
-          cache: npm
-      # --package-lock-only skips installing: the advisory check only needs the lockfile.
+          install: "false"
+      # pnpm audit reads pnpm-lock.yaml, so it needs no install.
       # Low and moderate are reported but do not fail. High and critical stop the merge.
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm audit --audit-level=high --package-lock-only
+      - run: pnpm audit --audit-level=high
 
   test:
-    needs: detect
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         workspace: [apps/web, apps/api, packages/contracts]
+    # On a pull request, --affected skips a workspace when neither it nor a package it imports
+    # changed (ADR-0001 rule 6, per app). A push to main always runs everything.
+    env:
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
+      AFFECTED: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        if: needs.detect.outputs.has_code == 'true'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
-          cache: npm
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm ci
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm -w ${{ matrix.workspace }} run type-check --if-present
-      # A missing script counts as a pass, so a workspace can be added before it has tests.
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm -w ${{ matrix.workspace }} run test:coverage --if-present
-      - name: Coverage summary
-        if: always() && needs.detect.outputs.has_code == 'true'
-        run: |
-          cat ${{ matrix.workspace }}/coverage/coverage-summary.json >> $GITHUB_STEP_SUMMARY \
-            || echo "no coverage" >> $GITHUB_STEP_SUMMARY
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # Through Turborepo, so the packages this one imports are built first.
+      - run: pnpm exec turbo run type-check --filter=./${{ matrix.workspace }} $AFFECTED
+      - run: pnpm exec turbo run test --filter=./${{ matrix.workspace }} $AFFECTED
+
+  # cdk synth inside the infra tests, with no AWS call and no credential.
+  infra-assert:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
+      AFFECTED: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm exec turbo run type-check test --filter=./infra $AFFECTED
 
   build:
-    needs: [detect, quality, test]
+    needs: [changes, quality, test]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        if: needs.detect.outputs.has_code == 'true'
-        with:
-          node-version: 24
-          cache: npm
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm ci
-      - if: needs.detect.outputs.has_code == 'true'
-        run: npm run build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm build
 
-  # The one check to require in branch protection. `always()` is needed because a skipped
-  # check counts as a pass, which would let a failed build merge.
+  # A deleted test file must be a choice someone wrote down, never an accident (CLAUDE.md).
+  deleted-tests:
+    needs: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          deleted=$(git diff --diff-filter=D --name-only "$BASE"..."$HEAD_SHA" -- '*.test.ts' '*.test.tsx')
+          if [ -z "$deleted" ]; then exit 0; fi
+          if git log --format=%B "$BASE".."$HEAD_SHA" | grep -qE '^DELETE_TESTS: .+'; then exit 0; fi
+          echo "These test files are deleted, and no commit message says DELETE_TESTS: <reason>:"
+          echo "$deleted"
+          exit 1
+
+  # The one required check. always() makes it run even when a job failed, because a skipped
+  # required check counts as a pass. A job may be skipped only when changes said "no code".
   ci-ok:
     if: always()
-    needs: [quality, audit, test, build]
+    needs: [changes, quality, audit, test, infra-assert, build, deleted-tests]
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every job succeeded
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          QUALITY: ${{ needs.quality.result }}
+          AUDIT: ${{ needs.audit.result }}
+          TEST: ${{ needs.test.result }}
+          INFRA: ${{ needs.infra-assert.result }}
+          BUILD: ${{ needs.build.result }}
+          DELETED_TESTS: ${{ needs.deleted-tests.result }}
+          EVENT: ${{ github.event_name }}
         run: |
-          [ "${{ needs.quality.result }}" = "success" ] \
-            && [ "${{ needs.audit.result }}" = "success" ] \
-            && [ "${{ needs.test.result }}" = "success" ] \
-            && [ "${{ needs.build.result }}" = "success" ]
+          gated() { [ "$1" = success ] || { [ "$CODE" = false ] && [ "$1" = skipped ]; }; }
+          [ "$CHANGES" = success ] && { [ "$CODE" = true ] || [ "$CODE" = false ]; } \
+            && [ "$QUALITY" = success ] \
+            && gated "$AUDIT" && gated "$TEST" && gated "$INFRA" && gated "$BUILD" \
+            && { [ "$DELETED_TESTS" = success ] || { [ "$EVENT" != pull_request ] && [ "$DELETED_TESTS" = skipped ]; }; }

@@ -46,7 +46,7 @@ Three habits follow, and each is testable:
 export const LOCALES = ['hu', 'en'] as const;
 export const Locale = z.enum(LOCALES);
 
-export const PotId = z.string().uuid().brand<'PotId'>();
+export const PotId = z.uuid().brand<'PotId'>();          // z.uuid(), the Zod 4 spelling (§9a)
 
 export const IsoInstant  = z.iso.datetime();               // 2026-08-26T18:04:11.000Z
 export const CalendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -105,7 +105,7 @@ never needs to, because the API takes the owner from the session and from nowher
 
 ```ts
 // apps/api — not in packages/contracts, because it never crosses the wire
-export const UserId = z.string().uuid().brand<'UserId'>();
+export const UserId = z.uuid().brand<'UserId'>();
 ```
 
 The only place a `UserId` is created is where the session is read. The repository's key builder takes
@@ -190,7 +190,7 @@ nullability below are `05-patterns.md` §4 copied exactly.**
 
 ```ts
 export const ModelAnswer = z.strictObject({
-  band:             ConfidenceBand,                    // never null
+  confidenceBand:   ConfidenceBand,                    // never null
   verdict:          VerdictCode.nullable(),
   nextAction:       z.string().min(1).nullable(),
   followUpDays:     z.number().int().nullable(),
@@ -207,7 +207,7 @@ any other. A field nobody asked for is a reason to refuse, not to ignore.
 assessment item in §1, so it is the name here and on the wire.
 
 **Why four of them are nullable when they are always needed on a `likely` answer.** Anthropic's
-structured outputs cannot express "this field is required only when `band` is `likely`". They also
+structured outputs cannot express "this field is required only when `confidenceBand` is `likely`". They also
 cannot express a number range or a string length (ADR-0005). So the schema sent to the provider is
 the loose shape, and the real rules are a Zod refinement that runs after parsing. That refinement is
 ours, it is smaller, and it can be tested with no model call.
@@ -265,7 +265,7 @@ never a verdict.** It is never turned into `cannot-tell`. The four `cannot-tell`
 "I looked at your photo and could not tell", and a broken answer means nothing was looked at
 (`factory/feature.md`, 2026-08-25; ADR-0005).
 
-**Three cases look like failures and are not.**
+**Four cases look like failures and are not.**
 
 1. **`followUpDays` is `null` because the verdict is `nothing-wrong`.** That is the correct answer,
    not a broken one. No task is offered, which is US-02 AC-7 and negative criterion 16.
@@ -275,6 +275,9 @@ never a verdict.** It is never turned into `cannot-tell`. The four `cannot-tell`
 3. **`followUpDays` outside 1 to 30.** The assessment is still good. It is stored as `null`, the
    verdict and the next action are still shown, and **no care task is offered** (US-03 AC-6,
    `02-SPEC.md` SC-3 state 3).
+4. **`followUpDays` is `null` on a `likely` or `unsure` answer whose verdict is not
+   `nothing-wrong`.** The owner decided this on 2026-12-08 (T-012). It is treated like case 3: the
+   verdict and the next action are shown, and no care task is offered.
 
 The range check therefore runs **after** the refinement, as a normalisation step, never as a parse
 failure. `05-patterns.md` §4 says the same: it is the acceptance criterion written for exactly this.
@@ -354,7 +357,7 @@ export const Assessment = z.object({
   potName:          z.string(),            // joined from the pot row, for the photo's alt text
   state:            AssessmentState,
   failureCode:      FailureCode.nullable(),  // set when state is `failed`
-  band:             ConfidenceBand.nullable(), // null until state is `done`
+  confidenceBand:   ConfidenceBand.nullable(), // null until state is `done`
   verdict:          VerdictCode.nullable(),
   nextAction:       z.string().nullable(),
   followUpDays:     z.number().int().nullable(),
@@ -407,7 +410,7 @@ export const MeResponse = z.object({
 **`state` and `failureCode` follow the background run** (ADR-0014). The assessment row is written as
 `queued` before the `202`, moves to `running` when the workflow claims it, and ends `done` or
 `failed`. A failure inside the run arrives as `state: failed` with its code on the row and over the
-stream, not as an HTTP status. `band` and the other answer fields are `null` until the state is
+stream, not as an HTTP status. `confidenceBand` and the other answer fields are `null` until the state is
 `done`.
 
 **Two stored fields are deliberately not on the wire.** The assessment item also holds the **model
@@ -595,7 +598,7 @@ is told trying again may work, and one call is not made twice.
 
 ## 9a. This is Zod 4, and three habits from Zod 3 fail silently here
 
-**The catalog pins `zod` to `4.4.3`.** Most Zod 3 code still runs, which is the problem: the three
+**The catalog pins Zod 4.** Most Zod 3 code still runs, which is the problem: the three
 things below do not error, they are ignored.
 
 **Write custom messages with the single `error` parameter.**

@@ -77,6 +77,9 @@ rebuild the idea from. And a document never talks **to** the user — no "as you
 **Writing specs?** That is a factory run. `/ai-factory:factory-run` shows the state,
 `/ai-factory:run-role` runs one role. One role per invocation, then stop.
 
+**Paused until the app runs (owner, 2026-12-03):** write no new learning material. Only fix a fact
+on the site that a change made wrong. The rest of this paragraph applies again after that.
+
 **Either way, finish by writing the note.** Work is done when the learning notes explain it, not
 when the file is saved. The note goes on the learning site, in the topic that fits. Run
 `/ai-factory:learn`: from plugin version 0.2.5 it lists the site's pages, because
@@ -142,8 +145,9 @@ Infra repair pass, is open too. None of these five blocks code.
 - **Never change the line from this repo.** The roles, the handoff map and the slot contracts live
   in the `ai-factory` plugin repo. Edit them there, run `derive-agents.mjs` there, bump the version,
   push. Editing a generated agent anywhere is always wrong.
-- **Comments: two lines maximum.** Plain English, explain _why_, never _what_. No commented-out
-  code, no `TODO`. Longer explanations go in `docs/` or an ADR.
+- **Comments: two lines maximum, in every file** — code, YAML, JSON with comments, ignore files.
+  B1 English that makes sense alone: say the reason, never only "see ADR-0012 rule 2". Explain
+  _why_, never _what_. No commented-out code, no `TODO`. Longer explanations go in `docs/` or an ADR.
 - **Never run `git commit` or `git push`.** The owner commits. Any message about committing, even
   "commit the staged changes", means: write the commit message or MR text as output, nothing more.
 

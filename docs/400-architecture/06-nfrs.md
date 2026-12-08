@@ -157,7 +157,7 @@ it. NFR-41 checks at 182 days so a working system passes.
 | --- | --- | --- | --- | --- | --- |
 | NFR-50 | JavaScript sent to draw SC-1, gzipped | **≤ 170 KB** — **a guess, replace it with a measurement** | Every pull request | `size-limit` on the built route, checked against the number in the config | `bundle-budget` |
 | NFR-51 | Whole CI run for a pull request | **≤ 10 minutes** | Every pull request | The workflow's own duration. At 15 minutes, the repository ADR's split trigger fires | none — read from Actions | — |
-| NFR-52 | Every workflow is filtered by path | **all of them** | Every build | A test that reads the workflow files and asserts each names a `paths` filter. Split-readiness rule 6 | `test` | — |
+| NFR-52 | Every workflow is filtered by path | **all of them** | Every build | A test that reads the workflow files and asserts each has a `changes` job and no `on: paths` key, which would leave a required check waiting for ever. `codeql.yml` is the one exception (`04-ci-cd.md` §5). Split-readiness rule 6 | `test` | — |
 
 **NFR-50 is the number this document is least sure of.** `factory/feature.md` says the component
 library sizes are the projects' own published figures and asks for one real screen to be built and

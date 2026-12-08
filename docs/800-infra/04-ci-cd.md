@@ -13,8 +13,8 @@ reaches AWS without a stored password.
 **The repository is `poszetkristof/zamphora` and it is public** (gate 47, owner, 2026-08-27). That
 one fact changes several things in this file, and each is marked where it appears.
 
-**§6 is the work owed outside this document.** Two workflow files already exist and one does not
-match. Read §6 before writing any code.
+**§6 is the work owed outside this document.** Today there is none: T-010 made `ci.yml` match on
+2026-12-08.
 
 **Pull requests are tested in the permanent `dev` environment** (gate 87, owner). §7 says how `dev`
 is deployed and how two pull requests are kept from clashing. **One question here is open and
@@ -30,7 +30,7 @@ counter row before `e2e` and `perf-flow` run (§7, `00-environments.md` §4).
 | GitHub Actions. **Minutes are unlimited and free, because the repository is public** | Gate 47 |
 | A whole pull-request run finishes in **≤ 10 minutes** | NFR-51. At 15 minutes the repository split trigger fires (ADR-0001) |
 | **Every workflow is filtered by path** | NFR-52, ADR-0001 rule 6. A test reads the workflow files and asserts it |
-| **Node 24**, pnpm 11, Turborepo | Gate 60, and ADR-0012 for the rest |
+| **Node 26**, pnpm 12, Turborepo | ADR-0020, ADR-0021, and ADR-0012 for the rest |
 | `ai-eval` never runs on a push | NFR-11. 40 photos is $0.16 a run; nightly is the whole balance |
 | No AWS access key is ever stored | This role's contract, and common sense on an account that closes |
 | **Every action is pinned to a full-length commit SHA** | Gate 57 |
@@ -41,25 +41,23 @@ counter row before `e2e` and `perf-flow` run (§7, `00-environments.md` §4).
 limited allowance. It is the developer's own waiting time, and ADR-0001's split trigger, which fires
 at 15 minutes.
 
-### Node 24, and why the number has a date beside it
+### Node 26, and why the number has a date beside it
 
-**Decided by the owner on 2026-08-27, gate 60.** The Lambda runtime and the CI image both run
-**Node 24**, and the reason is support length rather than a feature.
+**Decided by the owner, ADR-0020.** The Lambda runtime, the CI image and the developer's machine all
+run **Node 26**, and the reason is support length rather than a feature.
 
 Checked first-hand on the
 [AWS Lambda runtimes page](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) on
-**2026-08-27**:
+**2026-12-01**:
 
 | Runtime identifier | Deprecates |
 | --- | --- |
-| **`nodejs24.x`** — a managed runtime on Amazon Linux 2023 | **2028-04-30** |
-| `nodejs22.x` | 2027-04-30 |
+| **`nodejs26.x`** — a managed runtime on Amazon Linux 2023 | **2029-04-30** |
+| `nodejs24.x` | 2028-04-30 |
 
-**A full year longer.** Node 22 would have meant making this decision again in early 2027, on a
-product whose whole AWS account plan ends in 2026. Staying on 22 also lost on three smaller counts.
-It would mean downgrading the owner's own machine. It would mean editing
-`.github/workflows/ci.yml`, which already says 24. And it would keep three files disagreeing about
-one number.
+**A full year longer.** Node 24 would mean making this decision again in early 2028. An
+odd-numbered Node, such as 25, is never an option: it is not a long-term support release, and Lambda
+never offers it.
 
 **Write the date next to the number wherever it appears.** A version with no date is a number
 somebody has to re-derive. `01-iac-plan.md` §4.4 carries the same table for the Lambda side.
@@ -111,7 +109,7 @@ workflow, and a rule that depends on memory is the weak part.
 
 | File | Runs when | Jobs | Touches AWS |
 | --- | --- | --- | --- |
-| `ci.yml` | Push to `main`, and every pull request | `detect`, `quality`, `audit`, `test`, `build`, `infra-assert`, **`ci-ok`** | No |
+| `ci.yml` | Push to `main`, and every pull request | `changes`, `quality`, `audit`, `test`, `infra-assert`, `build`, `deleted-tests`, **`ci-ok`** | No |
 | `codeql.yml` | Push to `main`, every pull request, and weekly | `detect`, `analyze` | No |
 | `dev.yml` | Every pull request to `main` **from a branch in this repository** | `deploy-dev`, `bundle-budget`, `e2e`, `perf-flow`, **`dev-ok`** | Yes, `dev` only |
 | `deploy-prod.yml` | **A person presses the button** | `deploy` | Yes |
@@ -250,24 +248,23 @@ it, approves the run, and then re-opens it from a branch here. §9 says what tha
 
 Everything here is free, needs no AWS credential and no Anthropic key, and is over in a few minutes.
 
-**`ci.yml` is six real jobs plus a guard**, and the shape below is what the file must contain. What
-is in the file today is described in §6, and it is not this.
+**`ci.yml` is seven jobs plus the aggregate**, and the shape below is what the file contains (T-010).
 
 ```
-detect         is there a package.json yet?
-   ├── quality       pnpm format:check, pnpm lint
-   ├── audit         pnpm audit --audit-level=high
-   ├── test          per workspace: pnpm type-check, pnpm test
-   └── infra-assert  cdk synth + assertions, only when infra/ changed
+changes        did any code change, or only documents?
+   ├── quality        pnpm format:check, pnpm lint          always
+   ├── audit          pnpm audit --audit-level=high         code only
+   ├── test           per workspace: type-check, then test  code only, and only affected workspaces
+   ├── infra-assert   cdk synth + assertions                code only, and only when affected
+   ├── deleted-tests  a deleted *.test.ts needs DELETE_TESTS: <reason>   pull requests only
+   └── build          pnpm build   (needs quality and test) code only
         │
-        build        pnpm build   (needs quality and test)
-        │
-        ci-ok        one of the two required checks. §9
+        ci-ok         one of the two required checks. §9
 ```
 
 | Job | What it runs | Guards |
 | --- | --- | --- |
-| `detect` | Looks for a `package.json` | Lets CI pass on a repository that is still only specs |
+| `changes` | `git diff` against the base. Only `docs/`, `factory/`, `specs/`, `.claude/` and `*.md` count as "no code". Any other path, or a base git cannot find, counts as code | NFR-52. A docs-only change runs `quality` only |
 | `quality` | `pnpm format:check`, `pnpm lint` | ADR-0001 rule 1 lives in the linter: no relative import crosses an app border |
 | `audit` | `pnpm audit --audit-level=high` | A high or critical advisory stops the merge. Low and moderate are reported and do not fail |
 | `test` | Per workspace, in a matrix over `apps/web`, `apps/api`, `packages/contracts`: `pnpm type-check`, then `pnpm test` | NFR-04, NFR-05, NFR-12, NFR-23, NFR-30, NFR-31, **NFR-32**, NFR-34, NFR-35, NFR-36, NFR-39, NFR-42, NFR-43, NFR-52 |
@@ -275,8 +272,8 @@ detect         is there a package.json yet?
 | `build` | `pnpm build` | A change that does not build cannot ship |
 | `ci-ok` | Asserts every job above succeeded | §9 |
 
-**Every job runs on Node 24** (§1). The runner is set up with `node-version: 24`, which matches the
-`nodejs24.x` Lambda runtime in `01-iac-plan.md` §4.4 and the owner's own machine.
+**Every job runs on Node 26** (§1). The runner is set up with `node-version: 26`, which matches the
+`nodejs26.x` Lambda runtime in `01-iac-plan.md` §4.4 and the owner's own machine.
 
 **Eight things about this that are decisions rather than habits.**
 
@@ -301,9 +298,15 @@ detect         is there a package.json yet?
   `@Roles('ADMIN')`. A new route with none fails the build before anybody can call it (ADR-0004).
 - **`--frozen-lockfile` on every install.** A build that quietly changes the lock file is a build
   that shipped something nobody chose.
-- **Path filters on every workflow**, per NFR-52 and ADR-0001 rule 6. A change to a document must
-  not run the whole pipeline. A test reads the workflow files and asserts each names a `paths`
-  filter.
+- **The path filter is a job, not an `on: paths` key** (owner, 2026-12-08, T-010). NFR-52 and
+  ADR-0001 rule 6 ask for path filters. But GitHub leaves a required check waiting for ever when
+  `on: paths` skips its workflow, so a docs-only pull request could never merge. So `ci.yml` always
+  starts. The `changes` job skips the code jobs when only documents changed. On a pull request,
+  Turborepo's `--affected` skips a workspace when neither it nor a package it imports changed. That
+  is the "per app" part of rule 6. A push to `main` always runs everything.
+  `apps/api/test/workflow-files.test.ts` asserts every workflow has a `changes` job and no
+  `on: paths` key. **`codeql.yml` is the one exception:** the code scanning rule blocks a pull
+  request with no CodeQL result, so CodeQL analyses every pull request.
 - **Turborepo's cache is stored in the GitHub Actions cache.** No remote cache service, because that
   is a paid product and ADR-0012 already says Turborepo has nothing to cache yet at four packages.
 - **Every `uses:` line names a commit SHA** (§1).
@@ -327,48 +330,26 @@ never have been part of `ci-ok`.
 
 ## 6. Work owed outside this document
 
-One file in this repository disagrees with these specifications.
+None today. §6.1 was the one item, and T-010 closed it on 2026-12-08.
 
-### 6.1 `.github/workflows/ci.yml` exists and does not match
+### 6.1 `.github/workflows/ci.yml` matches this document — done
 
-**Every command in it is `npm`.** `npm ci`, `npm run`, `npm -w`, and `cache: npm`.
+The first `ci.yml` was a placeholder from before ADR-0012. It used `npm` everywhere and had a
+`detect` job, so CI could pass on a repository with no `package.json`. T-010 changed it:
 
-**ADR-0012 says pnpm 11 with a workspace catalog, and `docs/context/stack.md` says the same.** So
-the file and the decision disagree. **The file is out of date rather than mistaken.** It was written
-as a placeholder so that CI would survive a repository that holds only specs and has no
-`package.json` yet. It predates ADR-0012.
+- Every command is `pnpm`. pnpm is installed with `npm install -g`, at the version named in
+  `packageManager`, because the allow-list in §4 accepts only GitHub's own actions. The shared steps
+  are in `.github/actions/setup/action.yml`.
+- `cache: npm` became an `actions/cache` step on the pnpm store, keyed by `pnpm-lock.yaml`.
+- `infra-assert` exists and is in `ci-ok`'s `needs:`.
+- The path filter is the `changes` job (§5).
+- Every `uses:` names a full-length commit SHA, in `ci.yml`, `codeql.yml` and the setup action.
+- `pnpm audit --audit-level=high` reads `pnpm-lock.yaml` and needs no install.
+- **`detect` is deleted from `ci.yml`.** A missing `package.json` is now a failure.
+  `codeql.yml` keeps its own guard, because CodeQL fails outright when there is no source at all.
 
-**This document is right and the file has to change.** Naming it here rather than leaving it to be
-discovered is the point of this section.
-
-> **Work owed before the first code lands.** One change to `.github/workflows/ci.yml`:
->
-> 1. **Every `npm` command becomes `pnpm`**: `pnpm install --frozen-lockfile`, `pnpm format:check`,
->    `pnpm lint`, `pnpm --filter <workspace> type-check`, `pnpm --filter <workspace> test`,
->    `pnpm build`, `pnpm audit --audit-level=high`. Add the pnpm setup step, because pnpm is not on
->    the runner by default.
-> 2. **`cache: npm` becomes the pnpm store cache.**
-> 3. **Add the `infra-assert` job** and put it in `ci-ok`'s `needs:` list. NFR-40 has no other place
->    to run.
-> 4. **Add a `paths` filter**, which NFR-52 requires of every workflow and the file does not have.
-> 5. **Pin every `uses:` to a full-length commit SHA** (gate 57). Today they are `@v7` and `@v4`.
-> 6. **`npm audit --package-lock-only` has no exact pnpm equivalent.** `pnpm audit` reads
->    `pnpm-lock.yaml` and does not need an install. Check the flags when the change is written.
->
-> **`node-version: 24` is already correct and is not on this list.** Gate 60 chose Node 24, and this
-> file was the one that already had it right.
->
-> **`.github/workflows/codeql.yml` needs only item 5.** Its shape already matches §5 — the guard,
-> the weekly run, the two languages and the `security-events: write` permission are all as this
-> document describes. Its `uses:` lines are `@v7` and `@v4` and must become SHAs.
->
-> **One thing to remove at the same time, but not before.** The `detect` job exists so CI passes on
-> a repository with no `package.json`. **Delete it in the same change that adds the first
-> `package.json`.** After that point a missing `package.json` is a failure, not a reason to skip
-> every job, and leaving the guard in means a broken repository would go green.
-
-**Nothing above changes what `ci-ok` is or how branch protection works.** That part of the file is
-already right, and §9 describes it.
+**Not done yet:** Turborepo's cache in the GitHub Actions cache (§5). It was not in T-010's
+acceptance list.
 
 ## 7. `dev.yml` — the jobs that need a real deploy
 
@@ -614,7 +595,7 @@ nobody enforces. One aggregate per workflow keeps that: add a job to `ci.yml` an
 ```yaml
 ci-ok:
   if: always()
-  needs: [quality, audit, test, build]     # add infra-assert — see §6.1
+  needs: [quality, audit, test, build]     # the real file has more jobs, see below
   runs-on: ubuntu-latest
   steps:
     - name: Fail unless every job succeeded
@@ -631,6 +612,11 @@ block the merge. The failed build would merge.
 
 So `always()` makes the job run whatever happened, and the `run:` step is what turns each result into
 a pass or a fail. **The two halves belong together: `always()` alone would make every run green.**
+
+**The real `ci-ok` accepts one kind of skip, and only one.** A code job may be `skipped` only when
+`changes` succeeded and said "no code". `deleted-tests` may be `skipped` only on a push, because it
+runs on pull requests. Any other skip fails `ci-ok`, so a broken `changes` job cannot go green. A
+test asserts that `ci-ok`'s `needs:` lists every other job in `ci.yml`.
 
 **`dev-ok` is the same shape**, over `[bundle-budget, e2e, perf-flow]`. It carries NFR-01, NFR-33,
 NFR-37 and NFR-50 — the four requirements that would otherwise run, report a number and stop
@@ -700,10 +686,9 @@ against `prod`.
 
 A checklist. `00-environments.md` §10 has the AWS half; this is the pipeline half.
 
-1. **Rewrite `.github/workflows/ci.yml` from npm to pnpm**, with the six items in §6.1. Do this
-   before the first `package.json` lands, or the first real CI run installs with the wrong tool.
-2. Pin every `uses:` line in `ci.yml` and `codeql.yml` to a full-length commit SHA, then tick
-   *"Require actions to be pinned to a full-length commit SHA"* (gate 57).
+1. **Done in T-010:** `ci.yml` uses pnpm (§6.1).
+2. **Half done in T-010:** every `uses:` line is pinned to a full-length commit SHA. Still owed, by
+   the owner: tick *"Require actions to be pinned to a full-length commit SHA"* (gate 57).
 3. **Add `aws-actions/configure-aws-credentials` to the actions allow-list by name, with a commit
    SHA** (gate 63). **Do not tick *"Allow actions by Marketplace verified creators"*.** Verified
    means the publisher is who they say they are. It does not mean the code is safe, and ticking it

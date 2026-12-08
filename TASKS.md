@@ -122,168 +122,256 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-001 — Workspace root
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** —
 - **Spec:** `docs/ADR/0012-run-the-workspace-on-pnpm-and-turborepo.md`, and
   `docs/500-engineering/00-conventions.md` §1
-- **Files:** `package.json` · `pnpm-workspace.yaml` · `turbo.json` · `.nvmrc` · `.gitignore` ·
-  `.prettierignore` · `tsconfig.base.json`
+- **Files:** `package.json` · `pnpm-workspace.yaml` · `turbo.json` · `.nvmrc` · `.npmrc` ·
+  `.gitignore` · `.prettierignore` · `tsconfig.base.json`
 - **Acceptance:**
-  - [ ] `package.json` is private, sets `"type": "module"`, `packageManager` to pnpm 11 and
-        `engines.node` to 24, and has the scripts `dev`, `build`, `test`, `lint`, `format`,
-        `format:check` and `type-check`
-  - [ ] `pnpm-workspace.yaml` lists `apps/*` and `packages/*`, holds the `catalog:` with the exact
-        versions from `docs/context/stack.md` §1, and holds `allowBuilds`
-  - [ ] Every pnpm setting is in `pnpm-workspace.yaml`. There is no `.npmrc` setting
-  - [ ] `turbo.json` runs `build`, `test`, `lint` and `type-check` per package
-  - [ ] `.gitignore` also covers `.turbo/`, `cdk.out/` and `apps/web/out/`
-  - [ ] `.prettierignore` loses the Drizzle line and `package-lock.json`, which came from another
+  - [x] `package.json` is private, sets `"type": "module"`, `packageManager` to pnpm 11 and
+        `engines.node` to 26 (ADR-0020), and has the scripts `dev`, `build`, `test`, `lint`,
+        `format`, `format:check` and `type-check`
+  - [x] `pnpm-workspace.yaml` lists `apps/*`, `packages/*` and `infra`, holds the `catalog:` with the
+        exact versions from `docs/context/stack.md` §1, and holds `allowBuilds`
+  - [x] Every pnpm setting is in `pnpm-workspace.yaml`. `.npmrc` holds only the registry, the public
+        npm one, so a machine's own registry setting does not apply to this repository
+  - [x] `turbo.json` runs `build`, `test`, `lint` and `type-check` per package
+  - [x] `.gitignore` also covers `.turbo/`, `cdk.out/` and `apps/web/out/`
+  - [x] `.prettierignore` loses the Drizzle line and `package-lock.json`, which came from another
         project, and gains `pnpm-lock.yaml` and `cdk.out`
-  - [ ] `tsconfig.base.json` is checked against ADR-0012, and changed only where it disagrees
+  - [x] `tsconfig.base.json` is checked against ADR-0012, and changed only where it disagrees
 - **Verify:** `pnpm install` succeeds and writes `pnpm-lock.yaml`
+
+> **Note:** `pnpm install` passed on pnpm 11.29.0 and Node 26.14.0, and wrote `pnpm-lock.yaml`.
+> `tsconfig.base.json` needed no change. Three things outside the first plan, each written into the
+> specs in the same change: Node moved to 26 (ADR-0020); every pin moved to the newest version
+> inside its major, with `minimumReleaseAge` at 7 days (`stack.md` §1); and `.gitignore` now ignores
+> `node_modules/`, `coverage/` and `.next/` at every level, because pnpm puts a `node_modules` in
+> each package.
 
 ### T-002 — Prettier
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-001
 - **Spec:** `docs/500-engineering/00-conventions.md` §1, and the existing `.prettierrc`
 - **Files:** `package.json` (dev dependencies only) · `.prettierignore`
 - **Acceptance:**
-  - [ ] `prettier` and `prettier-plugin-tailwindcss` come from the catalog
-  - [ ] `.prettierrc` is unchanged
-  - [ ] **The owner decides at this checkpoint** whether the Markdown in `docs/` and `factory/` is
-        formatted once in its own change, or listed in `.prettierignore`. Prettier rewrites table
-        alignment, and these files are reviewed by eye
+  - [x] `prettier` and `prettier-plugin-tailwindcss` come from the catalog
+  - [x] `.prettierrc` is unchanged
+  - [x] **Decided at this checkpoint: Markdown is listed in `.prettierignore`.** Prettier pads every
+        table to align its columns. The specs hold paragraphs in table cells, so a padded row grows
+        to thousands of characters, and a one-word fix becomes a whole-table diff. Formatting every
+        file once lost on that test, on `seam-ledger.md` alone it changed 265 lines
 - **Verify:** `pnpm format:check`
+
+> **Note:** `pnpm format:check` passed. Two files outside the Files list: `pnpm-workspace.yaml`
+> gained the two catalog entries the first box asks for, and `scripts/build-design-preview.mjs`
+> lost one trailing comma, the only code file Prettier changed. The generated files and this
+> machine's `.claude/settings.local.json` are ignored too.
 
 ### T-003 — ESLint and the import borders
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-002
 - **Spec:** `docs/500-engineering/00-conventions.md` §3 and §4
 - **Files:** `eslint.config.js` · `package.json` (dev dependencies only)
 - **Acceptance:**
-  - [ ] `typescript-eslint` with type-aware rules, and TypeScript 6, never 7 (`stack.md` §1)
-  - [ ] Every line of the "What enforces each line" table in §3 that names `lint` is a rule here
-  - [ ] A second `no-restricted-imports` block keeps `@anthropic-ai/sdk` inside
+  - [x] `typescript-eslint` with type-aware rules, and TypeScript 6, never 7 (`stack.md` §1)
+  - [x] Every line of the "What enforces each line" table in §3 that names `lint` is a rule here
+  - [x] A second `no-restricted-imports` block keeps `@anthropic-ai/sdk` inside
         `packages/llm/src/adapters/`
-  - [ ] `no-restricted-globals` bans `localStorage` and `sessionStorage` in `apps/web` (NFR-33)
-  - [ ] No ESLint plugin outside `typescript-eslint` (§3, last paragraph)
+  - [x] `no-restricted-globals` bans `localStorage` and `sessionStorage` in `apps/web` (NFR-33)
+  - [x] No ESLint plugin outside `typescript-eslint` (§3, last paragraph)
 - **Verify:** `pnpm lint`
+
+> **Note:** ESLint 10.15.0 and typescript-eslint 8.74.0. ESLint 10.16.0 was 6 days old, so the
+> 7-day rule refused it. `pnpm lint` passed but ran 0 tasks, because no package exists yet. Each
+> package reaches the root config through its own `lint` script, `eslint .`. So the rules were
+> proved with `eslint .` at the root, and with throwaway files under `apps/` and `packages/` that
+> broke each rule once and were then deleted. The `no-explicit-any` and `enum` rules from §4 are
+> here too, and are off in `*.test.ts(x)`. Outside the Files list: two catalog entries in
+> `pnpm-workspace.yaml`, the lockfile, and a Lint row in `stack.md` §1.
 
 ### T-004 — Contracts package skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-003
 - **Spec:** `docs/500-engineering/01-contracts.md` §1, and `docs/ADR/0013-run-every-test-on-vitest.md`
 - **Files:** `packages/contracts/{package.json,tsconfig.json,vitest.config.ts,src/index.ts}`
 - **Acceptance:**
-  - [ ] Name `@zamphora/contracts`, private, with an `exports` field
-  - [ ] `zod` is the only dependency, written as `"catalog:"`
-  - [ ] `type-check` and `test` scripts exist
+  - [x] Name `@zamphora/contracts`, private, with an `exports` field
+  - [x] `zod` is the only dependency, written as `"catalog:"`
+  - [x] `type-check` and `test` scripts exist
 - **Verify:** `pnpm --filter @zamphora/contracts type-check && pnpm --filter @zamphora/contracts test`
+
+> **Note:** Both passed. **The owner chose a compiled package at this checkpoint:** `exports` points
+> at `dist/index.js` and `dist/index.d.ts`, built by `tsc`, so `nest build` sees only types
+> (`00-conventions.md` §1). That added three files outside the Files list: `tsconfig.build.json`
+> (the build, without tests), `turbo.json` (`test`, `type-check`, `lint` and `dev` wait for
+> `^build`) and `.gitignore` (`dist/`). The package uses `NodeNext`, so relative imports end in
+> `.js`. It also has `build`, `dev` and `lint` scripts. `vitest.config.ts` sets
+> `passWithNoTests`, because the package has no test until T-011.
 
 ### T-005 — Model package skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/00-conventions.md` §1 and §3, and
   `docs/ADR/0005-one-model-call-behind-a-port-with-structured-output.md`
 - **Files:** `packages/llm/{package.json,tsconfig.json,vitest.config.ts,src/index.ts}`
 - **Acceptance:**
-  - [ ] Name `@zamphora/llm`, private, with an `exports` field
-  - [ ] Depends on `@zamphora/contracts` as `workspace:*`
-  - [ ] `@anthropic-ai/sdk` is not added yet. T-017 adds it
+  - [x] Name `@zamphora/llm`, private, with an `exports` field
+  - [x] Depends on `@zamphora/contracts` as `workspace:*`
+  - [x] `@anthropic-ai/sdk` is not added yet. T-017 adds it
 - **Verify:** `pnpm --filter @zamphora/llm type-check`
+
+> **Note:** Passed. The same shape as `packages/contracts`, as `00-conventions.md` §1 asks, so
+> `tsconfig.build.json` is here too. A file that was then deleted proved that
+> `import "@zamphora/contracts"` resolves through `dist/`.
 
 ### T-006 — API app skeleton and the health route
 
-- **Status:** `[ ]`
+- **Status:** `[~]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/03-api-spec.md` §1 and §2 (the `GET /api/health` row), and
   `docs/context/stack.md` §5
 - **Files:** `apps/api/{package.json,nest-cli.json,tsconfig.json,tsconfig.build.json,vitest.config.ts}`
   · `apps/api/src/{app.module.ts,local.ts}` · `apps/api/src/modules/health/presentation/{health.controller.ts,health.controller.test.ts}`
 - **Acceptance:**
-  - [ ] Nest.js 11 with the Express adapter. The base path is `/api`
-  - [ ] `vitest.config.ts` sets `oxc.decorators` with `legacy` and `emitDecoratorMetadata`
+  - [x] Nest.js 12 with the Express adapter. The base path is `/api`
+  - [x] `vitest.config.ts` sets `oxc.decorator` with `legacy` and `emitDecoratorMetadata`
         (`stack.md` §5)
-  - [ ] `GET /api/health` answers `200 { ok: true }`. The `@Anonymous()` decorator comes in T-024,
+  - [x] `GET /api/health` answers `200 { ok: true }`. The `@Anonymous()` decorator comes in T-024,
         and this route gets it then
-  - [ ] `nest start` serves the API on a local port
-  - [ ] **The owner confirms `supertest` at this checkpoint.** The `testing-patterns` skill names it,
+  - [x] `nest start` serves the API on a local port
+  - [x] **The owner confirms `supertest` at this checkpoint.** The `testing-patterns` skill names it,
         and no gate has accepted it (see the gaps at the end)
 - **Verify:** `pnpm --filter @zamphora/api test`
 
+> **Note:** 3 tests passed, and `nest start` answered `200 {"ok":true}` on port 3001 (`PORT`
+> changes it). **The owner accepted** `supertest`, `@types/supertest`, `rxjs`, `reflect-metadata`,
+> `@nestjs/testing`, `@nestjs/cli` and `@types/node`, all in the catalog. **The spec's key was
+> wrong:** Vite 8 reads `oxc.decorator`, not `oxc.decorators`, and ignored the wrong key in
+> silence. It is fixed in `stack.md` §5, ADR-0013 and the `testing-patterns` skill. A test that
+> was then deleted showed that injection works with either key, because Vite 8 also reads
+> `experimentalDecorators` and `emitDecoratorMetadata` from `tsconfig.json`. The `@/` alias
+> (`00-conventions.md` §3) was proved in a test and in `nest build` output. `API_PREFIX` lives in
+> `app.module.ts`. `GET /api/health` has no schema in `packages/contracts`, because no screen reads
+> it.
+
 ### T-007 — The API as a Lambda bundle (the first slice)
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-006
 - **Spec:** `docs/500-engineering/03-api-spec.md` §1 ("Prove it with a smoke test"), and
   `docs/context/stack.md` §4 (the two `esbuild` rows)
 - **Files:** `apps/api/src/main.ts` · `apps/api/src/main.test.ts` · `apps/api/scripts/bundle.mjs` ·
   `apps/api/package.json`
 - **Acceptance:**
-  - [ ] `main.ts` is the Lambda handler, through `@codegenie/serverless-express`
-  - [ ] The build runs in two steps: `nest build`, then esbuild bundles `dist/main.js`. esbuild never
+  - [x] `main.ts` is the Lambda handler, through `@codegenie/serverless-express`
+  - [x] The build runs in two steps: `nest build`, then esbuild bundles `dist/main.js`. esbuild never
         reads the `.ts` source
-  - [ ] A test sends an API Gateway HTTP API event for `GET /api/health` to the bundled handler, and
+  - [x] A test sends an API Gateway HTTP API event for `GET /api/health` to the bundled handler, and
         gets `200 { ok: true }`. That proves the event reaches Nest.js
 - **Verify:** `pnpm --filter @zamphora/api build && pnpm --filter @zamphora/api test`
 
+> **Note:** 7 tests passed, on Node 26. The bundle is `dist/lambda/api/index.mjs`, 1.5 MB, with
+> the settings of `01-iac-plan.md` §4.4. Two settings were missing from that plan and are now in
+> it: five optional Nest.js packages are external, and a banner adds `require()` to the ES
+> module. **The owner accepted** `@types/aws-lambda` and `@types/express`. Outside the Files
+> list: `turbo.json` (the API's `test` waits for its own `build`, because the test reads the
+> bundle), `pnpm-workspace.yaml` (catalog, and `allowBuilds: { esbuild: false }`, because pnpm 12
+> stops on a script that is not listed), and `00-conventions.md` §1. **Not in scope, and noted:**
+> every answer carries `x-powered-by: Express`, which tells a stranger the framework. No security
+> document mentions it yet.
+
 ### T-008 — Web app skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-004
 - **Spec:** `docs/500-engineering/02-web-spec.md` §1 and §2, and `docs/ADR/0010-serve-the-web-and-the-api-from-one-origin.md`
 - **Files:** `apps/web/{package.json,next.config.ts,tsconfig.json,vitest.config.ts,postcss.config.mjs}`
   · `apps/web/src/app/{layout.tsx,page.tsx}` · `apps/web/src/app/[locale]/{layout.tsx,page.tsx}` ·
   `apps/web/src/package-rules.test.ts`
 - **Acceptance:**
-  - [ ] Next.js 16 with `output: 'export'`. `generateStaticParams` returns exactly `hu` and `en`
-  - [ ] Tailwind is set up. The tokens arrive in T-026
-  - [ ] Vitest runs with `jsdom` and the React plugin (ADR-0013)
-  - [ ] `package-rules.test.ts` reads `apps/web/package.json` and fails on any `@aws-sdk/*` or
+  - [x] Next.js 16 with `output: 'export'`. `generateStaticParams` returns exactly `hu` and `en`
+  - [x] Tailwind is set up. The tokens arrive in T-026
+  - [x] Vitest runs with `jsdom` and the React plugin (ADR-0013)
+  - [x] `package-rules.test.ts` reads `apps/web/package.json` and fails on any `@aws-sdk/*` or
         `@anthropic-ai/sdk` (`00-conventions.md` §3)
-  - [ ] **The owner confirms React Testing Library at this checkpoint**, for the same reason as
+  - [x] **The owner confirms React Testing Library at this checkpoint**, for the same reason as
         `supertest` in T-006
 - **Verify:** `pnpm --filter @zamphora/web build && pnpm --filter @zamphora/web test`
 
+> **Note:** The build prerendered exactly `/hu` and `/en`, with `<html lang="hu">` and
+> `<html lang="en">`. 5 tests passed. **The owner accepted** React Testing Library,
+> `@testing-library/dom` and `@testing-library/user-event`, installed now, and a test that was then
+> deleted proved them with `jsdom` and the React plugin. Outside the Files list:
+> `app/globals.css` (only the Tailwind import, T-026 adds the tokens), `app/not-found.tsx` (the
+> 404 had no `<html>`, see `02-web-spec.md` §2), and `LOCALES` with `Locale` in
+> `packages/contracts/src/common.ts` plus its test, copied from `01-contracts.md` §2, so the web app
+> never holds a second copy. T-011 adds the rest of that file. `package-rules.test.ts` runs in the
+> `node` environment, because it reads a file. Run `pnpm --filter @zamphora/contracts build` first
+> when the Verify command runs alone, because the web build reads `LOCALES` from `dist/`.
+
 ### T-009 — Infrastructure app skeleton
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-003
 - **Spec:** `docs/800-infra/01-iac-plan.md` §3 and §7
 - **Files:** `infra/{package.json,tsconfig.json,cdk.json,vitest.config.ts}` · `infra/bin/zamphora.ts` ·
   `infra/test/app.test.ts`
 - **Acceptance:**
-  - [ ] AWS CDK v2 in TypeScript. The app takes the environment name, `prod` or `dev`, and passes
+  - [x] AWS CDK v2 in TypeScript. The app takes the environment name, `prod` or `dev`, and passes
         values between stacks as stack properties, not as exports
-  - [ ] The Region is `eu-central-1` (§7)
-  - [ ] `infra` imports no app or package source (`00-conventions.md` §3)
-  - [ ] A test runs `synth` with no AWS call
+  - [x] The Region is `eu-central-1` (§7)
+  - [x] `infra` imports no app or package source (`00-conventions.md` §3)
+  - [x] A test runs `synth` with no AWS call
 - **Verify:** `pnpm --filter infra test`
-- **Cost:** _filled in at the task_ · **Learn:** _filled in at the task_ · **Interview answer:**
-  _filled in at the task_
+- **Cost:** none, nothing is deployed · **Learn:** paused until the app runs · **Interview answer:**
+  one CDK app holds every stack, so values pass as typed properties and `cdk deploy --all` works.
+
+> **Note:** 9 tests passed. The environment comes from `-c env=prod` or `-c env=dev`. Anything
+> else stops the app with an error. There are no stacks yet. The comment in `bin/zamphora.ts` says
+> how each one will get `env` and its inputs. Node 26 runs `bin/zamphora.ts` directly, with no
+> `ts-node` or `tsx`, so `cdk.json` is `node bin/zamphora.ts`. A test checks that `infra/package.json`
+> lists no `@zamphora/*` package. **Not installed yet:** the CDK command-line tool (`aws-cdk`).
+> `synth` in the test needs only `aws-cdk-lib`. The owner decides the tool before the first deploy.
 
 ### T-010 — CI matches the pipeline spec
 
-- **Status:** `[ ]`
+- **Status:** `[~]`
 - **Depends on:** T-005, T-007, T-008, T-009
 - **Spec:** `docs/800-infra/04-ci-cd.md` §5 and §6.1
 - **Files:** `.github/workflows/ci.yml` · `.github/workflows/codeql.yml` ·
   `apps/api/test/workflow-files.test.ts`
 - **Acceptance:**
-  - [ ] Every item in the "Work owed" box of §6.1 is done: pnpm everywhere, the pnpm store cache,
+  - [x] Every item in the "Work owed" box of §6.1 is done: pnpm everywhere, the pnpm store cache,
         an `infra-assert` job inside `ci-ok`, a `paths` filter, every `uses:` pinned to a full
         commit SHA
-  - [ ] **The `detect` job is deleted in this change**, because `package.json` now exists (§6.1)
-  - [ ] The `test` job is a matrix over `apps/web`, `apps/api` and `packages/contracts`, and runs
+  - [x] **The `detect` job is deleted in this change**, because `package.json` now exists (§6.1)
+  - [x] The `test` job is a matrix over `apps/web`, `apps/api` and `packages/contracts`, and runs
         `type-check` and then `test`
-  - [ ] A pull request that deletes a test file fails unless the commit message says
+  - [x] A pull request that deletes a test file fails unless the commit message says
         `DELETE_TESTS: <reason>`
-  - [ ] `workflow-files.test.ts` asserts that every workflow names a `paths` filter (NFR-52)
+  - [x] `workflow-files.test.ts` asserts that every workflow names a `paths` filter (NFR-52)
 - **Verify:** push the branch and read the result of `ci-ok` and CodeQL in GitHub. Both are green
+
+> **Note:** Waiting for the owner's push, the only step left. **The owner decided (2026-12-08):**
+> the path filter is a `changes` job, not `on: paths`, because GitHub leaves a required check
+> waiting for ever when `on: paths` skips its workflow. `codeql.yml` has no filter, because the code
+> scanning rule blocks a pull request with no CodeQL result. The NFR-52 test checks this. It also
+> checks the SHA pins and that `ci-ok` waits for every job. Each was proven by breaking `ci.yml` on
+> purpose. On a pull request, Turborepo `--affected` skips a workspace that did not change
+> (ADR-0001 rule 6, per app). That part is proven only by the first real pull request. So is the
+> `deleted-tests` step: proving it locally needed `git commit`, which this project does not allow
+> me. pnpm comes from `npm install -g`, because the allow-list accepts only GitHub's own actions.
+> Outside the Files list: `.github/actions/setup/action.yml` (the shared setup steps) and `test` in
+> `apps/api/tsconfig.json`. `pnpm audit` found 1 critical and 2 high in `cross-spawn`, under ESLint.
+> The lock file now has `cross-spawn` 7.1.2 and `minimatch` 11.0.10, inside ESLint's own ranges,
+> so no `package.json` changed. One low remains, from `@nestjs/cli`, and low does not fail. Not
+> done: the Turborepo cache in the Actions cache (§5), which was not in this list.
 
 ---
 
@@ -294,28 +382,46 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 
 ### T-011 — Primitives and ids
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-010
 - **Spec:** `docs/500-engineering/01-contracts.md` §2, §2.1 and §2.2
 - **Files:** `packages/contracts/src/{common.ts,common.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] Every primitive in §2, with the two composite ids of §2.1
-  - [ ] A test shows an id with a `#` survives `encodeURIComponent` and back
-  - [ ] The two types of §2.2 are **not** here. They live in `apps/api`
+  - [x] Every primitive in §2, with the two composite ids of §2.1
+  - [x] A test shows an id with a `#` survives `encodeURIComponent` and back
+  - [x] The two types of §2.2 are **not** here. They live in `apps/api`
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 34 tests passed. `PotId` is `z.uuid()`, not the `z.string().uuid()` that §2 shows,
+> because §9a says to use the current Zod 4 spelling. A test also shows that an id sent without
+> encoding is cut at the `#`. The test that a plain `string` is not a `PotId` runs in the
+> type-check, and removing the brand made the type-check fail. `index.ts` needed no change: it
+> already exports `common.js`. Started before T-010's CI run, which waits for the owner's push.
 
 ### T-012 — The words the model may use, and its answer
 
-- **Status:** `[ ]`
+- **Status:** `[x]`
 - **Depends on:** T-011
 - **Spec:** `docs/500-engineering/01-contracts.md` §3, §4, §4.1, §4.2 and §9a
 - **Files:** `packages/contracts/src/{verdicts.ts,verdicts.test.ts,model-answer.ts,model-answer.test.ts,index.ts}`
 - **Acceptance:**
-  - [ ] The ten verdict codes and the three bands are `const` lists, and the schemas are built from
+  - [x] The ten verdict codes and the three bands are `const` lists, and the schemas are built from
         them. **No meaning of a code is written here** (`stack.md` §5)
-  - [ ] Every cross-field rule of §4.1 has a passing and a failing test
-  - [ ] Custom messages use Zod 4's single `error` parameter (§9a)
+  - [x] Every cross-field rule of §4.1 has a passing and a failing test
+  - [x] Custom messages use Zod 4's single `error` parameter (§9a)
 - **Verify:** `pnpm --filter @zamphora/contracts test`
+
+> **Note:** 94 tests passed in the package. **The owner decided (2026-12-08):** `followUpDays` set
+> to `null` on a `likely` or `unsure` answer with a real verdict is not a failure. The answer is
+> shown and no task is offered, like days outside 1 to 30. It is case 4 in `01-contracts.md` §4.1.
+> `ModelAnswer` keeps the refinements, which `z.toJSONSchema` ignores, so the same object still
+> gives the provider schema. A test checks that schema has every field in `required` and
+> `additionalProperties: false`. The range check and the 400-character cut are a separate function,
+> `normaliseModelAnswer`, because they never fail. It also returns which fields it fixed, so
+> the API can log how often the model gets them wrong (owner, 2026-12-08). The field `band` is now
+> `confidenceBand`, in the code and in `05-patterns.md` §4 and `01-contracts.md` §4 and §7 (owner). Also here, because §4.2 is in this task's spec
+> and no other task builds it: `AssessmentRequest`, with `POT_NAME_MAX` in a new `pots.ts`. T-013
+> adds the rest of `pots.ts`.
 
 ### T-013 — Photo and pots
 
@@ -1198,7 +1304,7 @@ A later task that needs a different shape is a blocked task, not a quiet change.
 - **Spec:** `docs/800-infra/01-iac-plan.md` §4.4
 - **Files:** `infra/lib/api-stack.ts` · `infra/test/api-stack.test.ts` · `infra/bin/zamphora.ts`
 - **Acceptance:**
-  - [ ] `nodejs24.x`, pointed at the compiled entry of `apps/api`, never the `.ts` source
+  - [ ] `nodejs26.x` (ADR-0020), pointed at the compiled entry of `apps/api`, never the `.ts` source
   - [ ] `sharp` is external and is copied in by an `afterBundling` hook, with `node_modules/@img`.
         `bundling.nodeModules` is not used
   - [ ] Every other setting §4.4 lists, including the alias that rollback level 2 uses
@@ -1370,8 +1476,9 @@ it assumes, and the owner can change it at that task's checkpoint.
 2. **No spec names an i18n library**, and adding one is the owner's decision
    (`00-conventions.md` §12). T-027 imports the two JSON files directly, which a static export
    allows.
-3. **React Testing Library and `supertest` are named only by the `testing-patterns` skill.** No gate
-   accepted them. T-006 and T-008 ask the owner. `jsdom` is accepted by ADR-0013.
+3. **Closed.** The owner accepted `supertest` at T-006, and React Testing Library with
+   `@testing-library/dom` and `@testing-library/user-event` at T-008. `jsdom` is accepted by
+   ADR-0013.
 4. **Sign-in cannot be tried without a deploy**, because the local environment uses the `dev`
    Cognito pool (`00-environments.md` §2). So gates 69 and 71 stop F-1, not only the release.
 5. **`00-environments.md` §10 step 1 deploys "the `dev` stacks" before CI exists.** Four of the seven

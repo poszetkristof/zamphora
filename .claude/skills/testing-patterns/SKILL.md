@@ -54,6 +54,14 @@ const { getPlantMock } = vi.hoisted(() => ({ getPlantMock: vi.fn() }))
 vi.mock("@/lib/api/plants", () => ({ getPlant: getPlantMock }))
 ```
 
+Three Vitest 5 rules (ADR-0021):
+
+- **`vi.mock` and `vi.hoisted` go at the top level of the file.** Inside a function or a `describe`,
+  the test throws.
+- **Mock calls are cleared before each test** (`clearMocks` is on by default). Do not add
+  `vi.clearAllMocks()` to a `beforeEach`.
+- **Await every async assertion** (`await expect(p).resolves…`). One without `await` fails the test.
+
 A factory returns contract-valid data with overrides, so a schema change breaks every test at once:
 `aPlant({ name: "Monstera" })`. A test states only the fields it cares about.
 
@@ -64,7 +72,7 @@ these four lines, or Nest cannot see the types behind `@Injectable()` and every 
 breaks (ADR-0013):
 
 ```ts
-oxc: { decorators: { legacy: true, emitDecoratorMetadata: true } }
+oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } }
 ```
 
 The error looks like a wiring mistake — "Nest can't resolve dependencies of…" — so it costs an hour

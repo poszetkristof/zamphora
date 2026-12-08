@@ -188,7 +188,7 @@ Every container in `02-containers.mmd` appears here. The CDK construct for each 
 
 **Never changes, in any environment:**
 
-- **Node 24**, in the Lambda runtime, in CI and on the developer's own machine (gate 60,
+- **Node 26**, in the Lambda runtime, in CI and on the developer's own machine (ADR-0020,
   `01-iac-plan.md` §4.4). One number, three places.
 - **The Cognito Essentials feature plan** (gate 52, owner, 2026-08-31, `01-iac-plan.md` §4.3).
   Lite does not include managed login or page branding; Essentials costs the same $0 at this size.

@@ -49,7 +49,7 @@ ${r.boards
     (b) => `    <figure>
       <figcaption>${esc(b.title ?? b.file)}</figcaption>
       <div class="frame" style="width:${b.w}px; height:${b.h}px;">${b.body}</div>
-    </figure>`,
+    </figure>`
   )
   .join("\n")}
   </div>

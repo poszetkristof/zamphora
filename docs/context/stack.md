@@ -10,32 +10,45 @@ here — it belongs in a skill or in `00-conventions.md`.
 
 ## 1. Language and tools
 
-**Every version below is exact, and lives in the `catalog:` in `pnpm-workspace.yaml`.** A package
-writes `"zod": "catalog:"` and never a number (ADR-0012 rule 2). Versions read from the npm registry
-on **2026-08-27**.
+**The table names the major only.** The exact version lives in one place: the `catalog:` in
+`pnpm-workspace.yaml`. A package writes `"zod": "catalog:"` and never a number (ADR-0012). pnpm is
+pinned in `packageManager` in `package.json`, and Node in `.nvmrc`.
 
-| Slot | Choice | Version | Where it was decided |
+**How a version is chosen** (ADR-0021):
+
+- **The newest stable release, new majors included.** Check `dist-tags.latest` on
+  registry.npmjs.org.
+- **Never a version younger than 7 days.** A new release is the usual way a stolen npm account
+  spreads bad code. `minimumReleaseAge` in `pnpm-workspace.yaml` enforces it.
+- **Its peer ranges must fit.** If they do not, take the newest version that fits, and write the
+  conflict in a comment beside the pin. TypeScript is the one case today.
+- **Node is the exception:** the newest even-numbered LTS line that Lambda offers (ADR-0020).
+- **"latest" in the table means the tool is not installed yet.** The task that installs it pins
+  the version by the same rules.
+
+| Slot | Choice | Major | Where it was decided |
 | --- | --- | --- | --- |
-| Runtime | **Node**, in CI and in Lambda | **24** | ADR-0012, gate 60 |
-| Language | **TypeScript** | **`6.0.3`** | ADR-0012 |
-| Package manager | **pnpm**. Package scope `@zamphora/*` | **11** | ADR-0012 |
-| Task runner | **Turborepo** | latest | ADR-0012 |
-| Web framework | **Next.js**, built with `output: 'export'` | **`16.3.3`** | ADR-0010 |
-| UI library | **React** | **`19.2.8`** | with Next.js |
-| API framework | **Nest.js**, Express adapter. One codebase, four Lambda functions | **`11.2.3`** | ADR-0002, ADR-0014 |
+| Runtime | **Node**, in CI, in Lambda and on the developer's machine | **26** | ADR-0020 |
+| Language | **TypeScript** | **6** | ADR-0012, ADR-0021 |
+| Package manager | **pnpm**. Package scope `@zamphora/*` | **12** | ADR-0012, ADR-0021 |
+| Task runner | **Turborepo** | **2** | ADR-0012 |
+| Web framework | **Next.js**, built with `output: 'export'` | **16** | ADR-0010 |
+| UI library | **React** | **19** | with Next.js |
+| API framework | **Nest.js**, Express adapter. One codebase, four Lambda functions | **12** | ADR-0002, ADR-0014, ADR-0021 |
 | Lambda bridge for the API | **`@codegenie/serverless-express`**. Turns the gateway event into an Express request — Nest.js alone cannot do this | latest | `03-api-spec.md` §1 |
 | The background run | **AWS Step Functions**, Standard type, defined in CDK. Runs the `assess` function and writes the rows | — | ADR-0014 |
 | The result stream | **Native Lambda response streaming** behind a Function URL, in the `watch` function. No bridge library | — | ADR-0015 |
-| Shared types | **Zod**, in `packages/contracts` | **`4.4.3`** | `factory/feature.md` |
-| Components | **shadcn/ui**, which uses **Base UI** underneath. Styled with Tailwind | **`@base-ui/react` `1.7.0`** | ADR-0011 |
+| Shared types | **Zod**, in `packages/contracts` | **4** | `factory/feature.md` |
+| Components | **shadcn/ui**, which uses **Base UI** underneath. Styled with Tailwind | **Base UI 1** | ADR-0011 |
 | Infrastructure | **AWS CDK**, one stack per deployable unit | latest | ADR-0001 rule 5 |
 | Bundler for Lambda | **esbuild**, after `nest build` for `apps/api` | latest | ADR-0012 |
-| Unit and integration tests | **Vitest** with **Vite** | **`4.1.11`** / **`8.2.2`** | ADR-0013 |
+| Lint | **ESLint** with **typescript-eslint**, type-aware rules. Core rules only, no other plugin. One `eslint.config.js` at the root | **10** / **8** | ADR-0012, `00-conventions.md` §3 |
+| Unit and integration tests | **Vitest** with **Vite** | **5** / **8** | ADR-0013, ADR-0021 |
 | Browser tests | **Playwright** | latest | `06-nfrs.md` §1 |
 | Bundle budget | **size-limit** | latest | `06-nfrs.md` NFR-50 |
 
-**Stay on TypeScript 6.** `typescript-eslint@8.68.0` declares `typescript: ">=4.8.4 <6.1.0"`, so
-even 6.1 would break it, and TypeScript 7 ships no programmatic API until 7.1. Installing 7 turns
+**Stay on TypeScript 6.** `typescript-eslint` 8 declares `typescript: ">=4.8.4 <6.1.0"` (checked on
+2026-12-03), so even 6.1 would break it, and TypeScript 7 ships no programmatic API until 7.1. Installing 7 turns
 off every type-aware lint rule in silence (ADR-0012).
 
 **Stay on Zod 4.** Zod 3's `required_error`, `invalid_type_error` and `errorMap` are **accepted and
@@ -99,10 +112,11 @@ function; everything else reaches the static files of `apps/web` in a private bu
 | The Anthropic SDK's `timeout` is in **milliseconds** in TypeScript | Some other SDKs take seconds. `18_000` is right here; `18` would be an 18 ms timeout that fails every call |
 | `max_tokens` on the model call is **1024**, and lowering it saves nothing | You are billed for tokens generated, not for the ceiling. A tight ceiling only causes `answer-truncated`, which is a dead end for the person (`03-api-spec.md` §4) |
 | An assessment id and a care task id **contain a `#`** — they are the sort key without its prefix | URL-encode both, always. An unencoded `#` cuts the value in half (`01-contracts.md` §2.1) |
-| `bundling.nodeModules` in CDK's `NodejsFunction` is broken with pnpm 11 | Bundle with esbuild instead (ADR-0012) |
+| `bundling.nodeModules` in CDK's `NodejsFunction` is broken with pnpm 11 and later | Bundle with esbuild instead (ADR-0012) |
 | **esbuild cannot emit `emitDecoratorMetadata`, and Nest.js needs it to inject constructors** | Build `apps/api` in two steps: `nest build` (that is `tsc`) first, then esbuild bundles `dist/main.js`. Never point `NodejsFunction` at `apps/api`'s `.ts` source. It deploys fine and throws `Nest can't resolve dependencies` on the first request (ADR-0012) |
 | A pnpm setting left in `.npmrc` is ignored in silence | Every pnpm setting goes in `pnpm-workspace.yaml`. `.npmrc` is for the registry and login only |
 | `onlyBuiltDependencies` was removed in pnpm 11 | It is `allowBuilds` now |
+| **When pnpm downloads a new version of itself, it ignores the repo `.npmrc`.** `pnpm self-update` and the `packageManager` switch both use the machine-wide registry, which is the company one on the owner's laptop | Install pnpm with npm, and name the registry: `npm install -g pnpm@<version> --registry=https://registry.npmjs.org/ --allow-scripts=pnpm`. Then set the same version in `packageManager`. `pmOnFail: ignore` in `pnpm-workspace.yaml` stops pnpm checking that pin on every command; with any other value, every command hangs on the company registry. Packages are not affected: `pnpm install` reads the repo `.npmrc` |
 | A static export cannot read `Accept-Language` on the server | Both languages are prerendered. The redirect from `/` is a CloudFront function or a line of client code (ADR-0010) |
 | `next/image` with the default loader does not work in a static export | Plant photos come from the product's own bucket through a signed URL, so they never used it |
 | DynamoDB TTL deletes late, "typically within a few days" | Never let a rule depend on TTL firing. Check the expiry in code (NFR-35) |
@@ -119,7 +133,7 @@ function; everything else reaches the static files of `apps/web` in a private bu
 - **The test runner is Vitest** (gate 33, ADR-0013). Every `test` job in `06-nfrs.md` has a runner.
   `apps/api` needs four lines in its config or Nest.js dependency injection fails at run time:
   ```ts
-  oxc: { decorators: { legacy: true, emitDecoratorMetadata: true } }
+  oxc: { decorator: { legacy: true, emitDecoratorMetadata: true } }
   ```
 - **The ten verdict codes are in `docs/500-engineering/01-contracts.md` §3**, copied from
   `docs/200-product/001-photo-assessment/00-prd.md` §5.2. **What each one means stays in the PRD
