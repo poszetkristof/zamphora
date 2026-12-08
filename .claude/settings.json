@@ -61,6 +61,7 @@
       "Grep(./**/.env.*)",
       "Bash(git commit)",
       "Bash(git commit:*)",
+      "Bash(git push)",
       "Bash(git push:*)",
       "Bash(git reset --hard:*)",
       "Bash(rm -rf:*)",
@@ -72,6 +73,20 @@
       "Bash(aws * delete-*)",
       "Bash(aws * put-*)",
       "Bash(aws * create-*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-on-edit.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   },
   "extraKnownMarketplaces": {
